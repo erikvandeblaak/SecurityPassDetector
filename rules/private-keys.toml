@@ -6,7 +6,7 @@ name = "Private key (PEM)"
 category = "private-keys"
 severity = "critical"
 confidence = 95
-regex = '''-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?)-----(?:\\[nr]|[\s\S]){20,}?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|$)'''
+regex = '''-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?)-----(?:\\[nrt]|[A-Za-z0-9+/=\s:,\-]){40,}?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|$)'''
 keywords = ["private key"]
 mask = "label"
 remediation = "private-key"

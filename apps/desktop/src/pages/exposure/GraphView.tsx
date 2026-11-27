@@ -56,7 +56,7 @@ export function GraphView({ graph, onSelect, height }: { graph: ExposureGraph; o
               scaleLimit: { min: 0.2, max: 8 },
               selectedMode: "single",
               // Above ~160 nodes the layout is computed up-front instead of animated frame by frame.
-              force: { repulsion: dense ? 70 : 150, edgeLength: dense ? [24, 80] : [40, 120], gravity: dense ? 0.12 : 0.07, friction: 0.5, layoutAnimation: !dense && !reduced },
+              force: { repulsion: dense ? 90 : 320, edgeLength: dense ? [30, 90] : [70, 170], gravity: dense ? 0.1 : 0.05, friction: 0.5, layoutAnimation: !dense && !reduced },
               animation: !reduced,
               label: { show: true, position: "right", distance: 4, color: p.muted, fontSize: 10, formatter: (x: TipParam) => labels[x.dataIndex] ?? "" },
               labelLayout: { hideOverlap: true },

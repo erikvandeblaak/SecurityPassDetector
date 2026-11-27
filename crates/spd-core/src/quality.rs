@@ -164,6 +164,7 @@ pub fn corpus() -> Vec<Case> {
         r#""age-secret-key" => "private-keys","#,
         "const ALNUM: &[u8] = b\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\";",
         "call 0123456789 for support",
+        r#"assert!(masked.starts_with("-----BEGIN OPENSSH PRIVATE KEY-----"));"#,
         r#"regex = '''-----BEGIN OpenVPN Static key V1-----[\s\S]{20,}?'''"#,
     ] {
         let kind = if t.contains("${")

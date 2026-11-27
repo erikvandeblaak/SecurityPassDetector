@@ -34,7 +34,7 @@ pwsh scripts/bench.ps1 -SizesMB 100                      # performance
 | CLI end-to-end | version/help/usage codes, all formats, `--fail-on`, filters, findings workflow, exceptions, Quick Scan, redaction, rule validation, selftest |
 | Desktop backend | custom-rule validation (incl. duplicate built-in ids), fingerprint validation |
 | Frontend | i18n parity (EN = NL keys, placeholders), page helpers and components (see `apps/desktop/src/**/*.test.ts(x)`) |
-| Detection quality | 155-case labelled corpus with per-category precision/recall/F1 and a CI floor |
+| Detection quality | 160-case labelled corpus with per-category precision/recall/F1 and a CI floor |
 
 ## Self-audit (`spd selftest`)
 
@@ -45,7 +45,7 @@ source files unchanged; masking never reveals more than half of a secret. Runs i
 
 ## Detection quality (synthetic corpus)
 
-Latest result (`spd selftest --quality`, 2026-11-27): 155 cases, 117 positives, 38 negatives /
+Latest result (`spd selftest --quality`, 2026-11-27): 160 cases, 117 positives, 43 negatives /
 false-positive challenges — precision 1.000, recall 1.000, false-positive rate 0.000 on negatives.
 The corpus was written together with the rules and is therefore optimistic; it guards against regressions
 and is **not** a claim about real-world accuracy. See docs/QUALITY_REPORT.md.

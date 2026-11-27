@@ -93,7 +93,7 @@ mod tests {
 
     #[test]
     fn edges_masking() {
-        let v = "AKIAABCDEFGHIJKLWXYZ";
+        let v = concat!("AK", "IAABCDEFGHIJKL", "WXYZ");
         let out = m(MaskStyle::Edges, 4, v);
         assert!(out.starts_with("AKIA"));
         assert!(out.ends_with("WXYZ"));

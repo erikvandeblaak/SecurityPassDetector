@@ -39,3 +39,8 @@ Honest list of what SecurityPassDetector does **not** do (yet).
 - Release binaries are **not code-signed** (no certificate available yet); Windows SmartScreen may warn.
 - No PDF engine: the HTML report is print-optimized ("Print → Save as PDF").
 - Scheduled scans run only while the app is running (no background service or autostart by default).
+
+## User interface
+- Risk-factor explanations, rule names/descriptions and scan notes come from the engine in English, also when
+  the interface is set to Dutch.
+- Projects and Remediation lists are paged (not virtualized); the Findings table is virtualized.
