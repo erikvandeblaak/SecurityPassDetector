@@ -71,6 +71,12 @@ pub fn corpus() -> Vec<Case> {
         format!("The wachtwoord is {pw} for the admin account"),
         format!("password is {pw}"),
         format!("SMTP_PASSWORD={pw}"),
+        // A short phrase between the password word and "is" (preposition + at most four words).
+        format!("Het wachtwoord van de testserver is {pw}"),
+        format!("The password for the test server is {pw}"),
+        format!("The password for the staging database is \"{pw}\"."),
+        format!("Het wachtwoord voor de beheerder is '{pw}'!"),
+        format!("Het wachtwoord van de mailserver luidt {pw}."),
     ] {
         v.push(c(t, Some("passwords"), "tp"));
     }
@@ -166,6 +172,20 @@ pub fn corpus() -> Vec<Case> {
         "call 0123456789 for support",
         r#"assert!(masked.starts_with("-----BEGIN OPENSSH PRIVATE KEY-----"));"#,
         r#"regex = '''-----BEGIN OpenVPN Static key V1-----[\s\S]{20,}?'''"#,
+        // Sentences about a password that do not contain one.
+        "The password reset link is valid for 24 hours",
+        "Het wachtwoord van de gebruiker is verlopen",
+        "the password field is required",
+        "your password for this account is stored in the keychain",
+        "password policy is Strong-Enough-123",
+        "The password manager is 1Password",
+        "The password for the admin account is a secret we never log",
+        "Het wachtwoord voor de server is niet bekend bij ons",
+        "Het wachtwoord van de testserver is welkom",
+        "The password for the test server is the same as before.",
+        "Het wachtwoord van de database is het oude gebleven",
+        "I forgot the password for staging. The new hostname is Web-Front-2291x",
+        "pwd in the container is /srv/App-Data1",
     ] {
         let kind = if t.contains("${")
             || t.contains("your_")

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Detection**: rule `password-natural-language` ("Password in a sentence") now also finds a password when a
+  short phrase stands between the password word and "is": "the password for the test server is ..." /
+  "het wachtwoord van de testserver is ...". Allowed: one preposition plus at most four words on one line, no
+  full stop in between; "luidt" is accepted next to is / was / wordt. Rule count unchanged (98). The quality
+  corpus grew from 160 to 178 cases (5 positives, 13 negatives such as "the password reset link is valid for
+  24 hours"), still 0 false positives and 0 misses. Known limitations now describe `$`-prefixed values,
+  base64-encoded passwords and the limits of sentence detection.
 - **Desktop**: a checklist tick made right after opening a finding could be overwritten by the state of the
   first render (the drawer persisted a stale snapshot). The drawer now reconciles against the stored value at
   the time it saves (`persistReconciled`); regression tests added, and the drawer test no longer flakes.

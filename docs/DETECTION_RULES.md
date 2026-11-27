@@ -119,7 +119,7 @@ Every rule is a TOML entry in [`rules/`](../rules) (format: [rules/README.md](..
 | `password-assignment` — Password assignment | high | 70 |  |  | A quoted value assigned to a password-like key (code, JSON, YAML, TOML, PHP, Python, JS). |
 | `password-env-assignment` — Password in .env / shell | high | 70 |  |  | Unquoted password in a .env file, shell export or PowerShell $env: assignment. |
 | `password-yaml` — Password in YAML / INI | high | 65 |  |  | Unquoted password in YAML, INI or properties files (docker-compose, Kubernetes, Spring). |
-| `password-natural-language` — Password in a sentence | high | 65 | complex |  | A password mentioned in plain language ("the password is ..."), for example in a prompt. |
+| `password-natural-language` — Password in a sentence | high | 65 | complex |  | A password mentioned in plain language ("the password is ...", "the password for the test server is ..."), for example in a prompt. |
 | `password-cli-flag` — Password command-line flag | high | 80 |  |  | Password passed as a command-line argument (visible in shell history and process lists). |
 | `password-piped-stdin` — Password piped to a command | high | 85 |  |  | A literal password echoed into sudo -S, passwd, su or docker login. |
 | `sshpass` — sshpass password | high | 90 |  |  | SSH password passed via sshpass. |

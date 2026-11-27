@@ -77,10 +77,10 @@ See the [user guide](docs/USER_GUIDE.md) and the [CLI reference](docs/CLI_REFERE
 
 - **Throughput:** 370-410 MB/s on 1-10 GB of synthetic transcripts, peak memory under 90 MB
   (i9-13980HX, NVMe; [benchmarks](docs/BENCHMARKS.md)).
-- **Detection quality:** precision and recall 1.000 on a 160-case labelled synthetic corpus (43 negatives and false-positive
+- **Detection quality:** precision and recall 1.000 on a 178-case labelled synthetic corpus (56 negatives and false-positive
   challenges). The corpus was written alongside the rules, so this is a regression guard, not a real-world
   accuracy claim ([testing](docs/TESTING.md)).
-- 249 automated tests (Rust unit, property and end-to-end; frontend), `cargo deny` and a canary self-audit in CI.
+- 252 automated tests (Rust unit, property and end-to-end; frontend), `cargo deny` and a canary self-audit in CI.
 
 ## Documentation
 

@@ -21,7 +21,7 @@ pwsh scripts/bench.ps1 -SizesMB 100                      # performance
 
 | Area | Tests |
 |---|---|
-| Detection rules & false positives | provider tokens (29 formats), passwords in 19 syntaxes, placeholders / code references / natural-language negatives, overlap resolution, privacy validators, deep-only entropy, property tests (never panics, token found regardless of surroundings) |
+| Detection rules & false positives | provider tokens (29 formats), passwords in 19 syntaxes, placeholders / code references / natural-language negatives, passwords in a sentence with a phrase before "is" (8 positives, 14 negatives), overlap resolution, privacy validators, deep-only entropy, property tests (never panics, token found regardless of surroundings) |
 | Validators | Luhn, IBAN (+ country lengths), BSN, JWT, Basic auth, complexity, entropy (+ property test) |
 | JSON tokenizer | paths, escapes, surrogate pairs, invalid input, depth limit, property tests for decode/offset round trips |
 | File scanning | exact line:column through escapes and nested JSON, malformed/partial records, oversized records, chunk overlap for multi-line keys, images/signatures skipped, zstd, corrupt zstd, decompression bomb, binary extraction, no secret in findings |
@@ -34,7 +34,7 @@ pwsh scripts/bench.ps1 -SizesMB 100                      # performance
 | CLI end-to-end | version/help/usage codes, all formats, `--fail-on`, filters, findings workflow, exceptions, Quick Scan, redaction, rule validation, selftest |
 | Desktop backend | custom-rule validation (incl. duplicate built-in ids), fingerprint validation |
 | Frontend | i18n parity (EN = NL keys, placeholders), page helpers and components (see `apps/desktop/src/**/*.test.ts(x)`) |
-| Detection quality | 160-case labelled corpus with per-category precision/recall/F1 and a CI floor |
+| Detection quality | 178-case labelled corpus with per-category precision/recall/F1 and a CI floor |
 
 ## Self-audit (`spd selftest`)
 
@@ -45,7 +45,7 @@ source files unchanged; masking never reveals more than half of a secret. Runs i
 
 ## Detection quality (synthetic corpus)
 
-Latest result (`spd selftest --quality`, 2026-11-27): 160 cases, 117 positives, 43 negatives /
+Latest result (`spd selftest --quality`, 2026-11-27): 178 cases, 122 positives, 56 negatives /
 false-positive challenges — precision 1.000, recall 1.000, false-positive rate 0.000 on negatives.
 The corpus was written together with the rules and is therefore optimistic; it guards against regressions
 and is **not** a claim about real-world accuracy. See docs/QUALITY_REPORT.md.

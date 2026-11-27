@@ -543,6 +543,56 @@ mod tests {
     }
 
     #[test]
+    fn password_in_a_sentence_with_a_short_phrase_before_is() {
+        let d = det(DetectOptions::default());
+        // Invented passphrases, assembled from parts.
+        let nl_pw = ["Herfst", "Soep", "9154k"].join("-");
+        let en_pw = ["Lente", "Vla", "2267m"].join("-");
+        let cases = [
+            (
+                format!("Het wachtwoord van de testserver is {nl_pw}"),
+                &nl_pw,
+            ),
+            (
+                format!("The password for the test server is {en_pw}"),
+                &en_pw,
+            ),
+            (
+                format!("The password for the test server is \"{en_pw}\"."),
+                &en_pw,
+            ),
+            (
+                format!("Het wachtwoord voor de beheerder is '{nl_pw}'!"),
+                &nl_pw,
+            ),
+            (
+                format!("het wachtwoord van de mailserver luidt {nl_pw}."),
+                &nl_pw,
+            ),
+            (
+                format!("The passphrase of the backup key was {en_pw}, change it"),
+                &en_pw,
+            ),
+            (
+                format!("the password for db01.intern is now {en_pw}"),
+                &en_pw,
+            ),
+            (
+                format!("The password for one two three four is {en_pw}"),
+                &en_pw,
+            ),
+        ];
+        for (text, pw) in cases {
+            assert_eq!(
+                ids(&d, &text),
+                vec!["password-natural-language"],
+                "rule for: {text}"
+            );
+            assert_eq!(secret(&d, &text), vec![pw.as_str()], "span for: {text}");
+        }
+    }
+
+    #[test]
     fn placeholders_and_code_are_ignored() {
         let d = det(DetectOptions::default());
         for c in [
@@ -569,6 +619,20 @@ mod tests {
             "your password is required.",
             "password is Welcome (capital W)",
             "the pw is stored in the vault",
+            "The password reset link is valid for 24 hours",
+            "Het wachtwoord van de gebruiker is verlopen",
+            "the password field is required",
+            "your password for this account is stored in the keychain",
+            "password policy is Strong-Enough-123",
+            "The password manager is 1Password",
+            "The password for the admin account is a secret we never log",
+            "Het wachtwoord voor de server is niet bekend bij ons",
+            "Het wachtwoord van de testserver is welkom",
+            "Het wachtwoord van de database is het oude gebleven",
+            "I forgot the password for staging. The new hostname is Web-Front-2291x",
+            "The password for one two three four five is Lente-Vla-2267m",
+            "The password for the\nserver is Lente-Vla-2267m",
+            "pwd in the container is /srv/App-Data1",
         ] {
             let found: Vec<_> = ids(&d, c)
                 .into_iter()
