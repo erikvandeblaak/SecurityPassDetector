@@ -47,6 +47,13 @@ Screenshots show the built-in **demo mode** (synthetic data only).
 Detection is heuristic: SecurityPassDetector cannot guarantee that every secret is found, and a finding does not
 prove that a credential is still valid. **Deleting a transcript does not revoke a leaked credential — rotate it.**
 
+## Download
+
+Windows installer, MSI and CLI: **[latest release](https://github.com/erikvandeblaak/SecurityPassDetector/releases/latest)**
+(verify with `SHA256SUMS.txt`). Code signing is being set up with free code signing provided by
+[SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org);
+release 0.1.0 is unsigned. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
 ## Quick start
 
 ```powershell
@@ -74,9 +81,6 @@ See the [user guide](docs/USER_GUIDE.md) and the [CLI reference](docs/CLI_REFERE
   challenges). The corpus was written alongside the rules, so this is a regression guard, not a real-world
   accuracy claim ([testing](docs/TESTING.md)).
 - 249 automated tests (Rust unit, property and end-to-end; frontend), `cargo deny` and a canary self-audit in CI.
-
-**Code signing:** release 0.1.0 is unsigned; signing through the SignPath Foundation is being arranged.
-See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) (what is signed, roles, privacy policy).
 
 ## Documentation
 
