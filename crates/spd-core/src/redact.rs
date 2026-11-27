@@ -77,12 +77,11 @@ fn merge(mut spans: Vec<(u64, u64, String)>) -> Vec<(u64, u64, String)> {
     out
 }
 
-fn open_decompressed(path: &Path) -> io::Result<Box<dyn Read>> {
+fn open_decompressed(path: &Path, limits: &Limits) -> io::Result<Box<dyn Read>> {
     let f = File::open(path)?;
     if is_zst(path) {
-        let d = ruzstd::decoding::StreamingDecoder::new(BufReader::new(f))
-            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.to_string()))?;
-        Ok(Box::new(d))
+        let size = f.metadata()?.len();
+        crate::scanfile::decompressor(f, size, limits)
     } else {
         Ok(Box::new(f))
     }
@@ -136,7 +135,7 @@ pub fn redact_file(
         *by_category.entry(s.2.clone()).or_insert(0) += 1;
     }
     // Stream copy with replacements.
-    let mut input = BufReader::new(open_decompressed(&src).map_err(RedactError::Read)?);
+    let mut input = BufReader::new(open_decompressed(&src, limits).map_err(RedactError::Read)?);
     let out_file = OpenOptions::new()
         .write(true)
         .create_new(true)

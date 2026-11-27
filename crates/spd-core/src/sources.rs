@@ -592,17 +592,22 @@ pub fn check_custom_path(path: &Path, allow_other_profiles: bool) -> Result<Path
     else {
         return Ok(canon);
     };
-    if let Some(profiles) = home.parent()
-        && canon.starts_with(profiles)
-        && !canon.starts_with(&home)
-        && canon != profiles
-    {
+    if touches_other_profiles(&canon, &home) {
         return Err(format!(
-            "{} is inside another user's profile; pass --allow-other-profiles if you have permission",
+            "{} is (or contains) another user's profile; pass --allow-other-profiles if you have permission",
             path.display()
         ));
     }
     Ok(canon)
+}
+
+/// True when scanning `canon` would read another user's profile: a path inside a sibling of
+/// `home`, the profiles directory itself, or any ancestor of it (e.g. `C:\`).
+pub fn touches_other_profiles(canon: &Path, home: &Path) -> bool {
+    let Some(profiles) = home.parent() else {
+        return false;
+    };
+    !canon.starts_with(home) && (canon.starts_with(profiles) || profiles.starts_with(canon))
 }
 
 /// Build the job list for a custom file or directory (generic parsing, agent auto-detected).
@@ -613,6 +618,29 @@ pub fn walk_custom(path: &Path, walk: &mut Walk) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn other_profiles_are_protected() {
+        let home = Path::new("/users/alice");
+        assert!(!touches_other_profiles(
+            Path::new("/users/alice/work"),
+            home
+        ));
+        assert!(!touches_other_profiles(Path::new("/users/alice"), home));
+        assert!(!touches_other_profiles(Path::new("/srv/transcripts"), home));
+        assert!(touches_other_profiles(
+            Path::new("/users/bob/.claude"),
+            home
+        ));
+        assert!(
+            touches_other_profiles(Path::new("/users"), home),
+            "profiles root contains bob"
+        );
+        assert!(
+            touches_other_profiles(Path::new("/"), home),
+            "an ancestor contains bob"
+        );
+    }
 
     #[test]
     fn classification() {
@@ -672,6 +700,44 @@ mod tests {
             origin: "test".into(),
         }]);
         assert_eq!(missing[0].status, "not_found");
+    }
+
+    /// Windows junctions (reparse points, creatable without admin rights) must not be followed.
+    #[cfg(windows)]
+    #[test]
+    fn junctions_not_followed() {
+        let dir = tempfile::tempdir().unwrap();
+        let outside = dir.path().join("outside");
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::write(outside.join("secret.txt"), "TOKEN=x").unwrap();
+        let root = dir.path().join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("ok.txt"), "x").unwrap();
+        let link = root.join("link");
+        let status = std::process::Command::new("cmd")
+            .args(["/d", "/c", "mklink", "/J"])
+            .arg(&link)
+            .arg(&outside)
+            .output()
+            .unwrap();
+        assert!(status.status.success(), "mklink failed: {status:?}");
+        let mut w = Walk {
+            jobs: vec![],
+            issues: vec![],
+            skipped_links: 0,
+        };
+        walk_area(Agent::Custom, "custom", &root, &mut w);
+        assert_eq!(w.jobs.len(), 1, "{:?}", w.jobs);
+        assert!(w.jobs[0].path.ends_with("ok.txt"));
+        assert_eq!(w.skipped_links, 1);
+        // A junction given directly as the area path is not entered either.
+        let mut w2 = Walk {
+            jobs: vec![],
+            issues: vec![],
+            skipped_links: 0,
+        };
+        walk_area(Agent::Custom, "custom", &link, &mut w2);
+        assert!(w2.jobs.is_empty());
     }
 
     #[cfg(unix)]

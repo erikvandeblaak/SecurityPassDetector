@@ -36,6 +36,10 @@ pub struct Limits {
     pub max_nested_json: usize,
     /// Maximum findings per file (protects against pathological inputs).
     pub max_findings_per_file: usize,
+    /// Compressed files may expand at most this many times their size (min 64 MiB) ...
+    pub max_decompression_ratio: u64,
+    /// ... and never beyond this many bytes.
+    pub max_decompressed_bytes: u64,
 }
 
 impl Default for Limits {
@@ -48,6 +52,8 @@ impl Default for Limits {
             max_string_bytes: 16 * 1024 * 1024,
             max_nested_json: 2,
             max_findings_per_file: 20_000,
+            max_decompression_ratio: 200,
+            max_decompressed_bytes: 8 * 1024 * 1024 * 1024,
         }
     }
 }
@@ -133,8 +139,8 @@ pub fn scan_file(
         }
     };
     let reader: Box<dyn Read> = if st.compressed {
-        match ruzstd::decoding::StreamingDecoder::new(BufReader::new(file)) {
-            Ok(d) => Box::new(d),
+        match decompressor(file, job.size, limits) {
+            Ok(d) => d,
             Err(e) => {
                 st.issue(None, IssueKind::Decompression, format!("zstd: {e}"));
                 return st.out;
@@ -163,6 +169,46 @@ pub fn scan_file(
         st.issue(None, kind, format!("read error: {}", e.kind()));
     }
     st.out
+}
+
+/// Reader that fails once more than `left` bytes were produced (decompression-bomb guard).
+pub struct Bounded<R> {
+    inner: R,
+    left: u64,
+}
+
+impl<R: Read> Read for Bounded<R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if self.left == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "decompressed size exceeds the safety limit (possible decompression bomb)",
+            ));
+        }
+        let max = buf.len().min(self.left.min(usize::MAX as u64) as usize);
+        let n = self.inner.read(&mut buf[..max])?;
+        self.left -= n as u64;
+        Ok(n)
+    }
+}
+
+/// Streaming zstd decoder with an output bound of `max(64 MiB, ratio × compressed size)`,
+/// capped at `limits.max_decompressed_bytes`.
+pub fn decompressor(
+    file: File,
+    compressed_size: u64,
+    limits: &Limits,
+) -> io::Result<Box<dyn Read>> {
+    let d = ruzstd::decoding::StreamingDecoder::new(BufReader::new(file))
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.to_string()))?;
+    let bound = compressed_size
+        .saturating_mul(limits.max_decompression_ratio)
+        .max(64 * 1024 * 1024)
+        .min(limits.max_decompressed_bytes);
+    Ok(Box::new(Bounded {
+        inner: d,
+        left: bound,
+    }))
 }
 
 /// Default origin for plain-text files in an area.
@@ -1300,6 +1346,33 @@ mod tests {
         assert_eq!(f.location.line, 2);
         assert_eq!(f.origin, Origin::UserInput);
         assert_eq!(f.project.as_deref(), Some("/home/dev/infra"));
+    }
+
+    #[test]
+    fn decompression_bomb_is_bounded() {
+        // ~1 GiB of zeros compresses to a tiny file; the scanner must stop at the limit.
+        let dir = tempfile::tempdir().unwrap();
+        let data = vec![b'a'; 32 * 1024 * 1024];
+        let compressed = ruzstd::encoding::compress_to_vec(
+            &data[..],
+            ruzstd::encoding::CompressionLevel::Fastest,
+        );
+        assert!(compressed.len() < 1024 * 1024);
+        let p = dir.path().join("rollout-bomb.jsonl.zst");
+        std::fs::write(&p, &compressed).unwrap();
+        let limits = Limits {
+            max_decompressed_bytes: 4 * 1024 * 1024,
+            ..Default::default()
+        };
+        let r = run(&p, FileKind::CodexRollout, "codex.archived", &limits);
+        assert!(r.bytes <= 4 * 1024 * 1024 + 1, "read {} bytes", r.bytes);
+        assert!(
+            r.issues
+                .iter()
+                .any(|i| i.kind == IssueKind::Decompression || i.kind == IssueKind::Oversized),
+            "{:?}",
+            r.issues
+        );
     }
 
     #[test]

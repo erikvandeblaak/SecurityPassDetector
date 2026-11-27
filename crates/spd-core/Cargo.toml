@@ -24,7 +24,7 @@ dirs.workspace = true
 getrandom.workspace = true
 rusqlite.workspace = true
 base64 = "0.22"
-ruzstd = "0.8"
+ruzstd = "0.9.1"
 zeroize = "1"
 
 [dev-dependencies]
