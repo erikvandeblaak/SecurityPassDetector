@@ -64,6 +64,9 @@ pub enum Validator {
     /// At least three character classes, or two with length >= 12: separates real passwords from
     /// ordinary words in natural-language rules.
     Complex,
+    /// Contains a digit, or both upper- and lowercase letters: rejects slugs and identifiers
+    /// such as `private-keys` or `my-app-secret` in generic key/value rules.
+    TokenLike,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -278,6 +281,7 @@ fn compile(def: RuleDef, origin: &str) -> Result<Rule, RuleError> {
         "jwt" => Validator::Jwt,
         "basic-auth" => Validator::BasicAuth,
         "complex" => Validator::Complex,
+        "token-like" => Validator::TokenLike,
         other => return Err(err(format!("unknown validator '{other}'"))),
     };
     let mask = match def.mask.as_str() {

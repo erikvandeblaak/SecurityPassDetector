@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug spd scan (demo data)",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": { "args": ["build", "-p", "spd"], "filter": { "kind": "bin", "name": "spd" } },
+      "args": ["scan", "--show", "10"],
+      "env": {
+        "SPD_HOME": "${workspaceFolder}/target/dev/spd-data",
+        "CLAUDE_CONFIG_DIR": "${workspaceFolder}/target/dev/demo/claude",
+        "CODEX_HOME": "${workspaceFolder}/target/dev/demo/codex"
+      },
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Debug spd-core unit tests",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": { "args": ["test", "--no-run", "-p", "spd-core", "--lib"], "filter": { "kind": "lib" } },
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Debug desktop backend (Tauri)",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": { "args": ["build", "--manifest-path", "apps/desktop/src-tauri/Cargo.toml"], "filter": { "kind": "bin" } },
+      "env": { "SPD_HOME": "${workspaceFolder}/target/dev/spd-data" },
+      "preLaunchTask": "Start Development (desktop)",
+      "cwd": "${workspaceFolder}/apps/desktop/src-tauri"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      "SPD_HOME": "${workspaceFolder}/target/dev/spd-data",
+      "CLAUDE_CONFIG_DIR": "${workspaceFolder}/target/dev/demo/claude",
+      "CODEX_HOME": "${workspaceFolder}/target/dev/demo/codex"
+    }
+  },
+  "tasks": [
+    { "label": "Create demo data (target/dev)", "type": "shell", "command": "cargo run -q -p spd -- demo target/dev/demo", "problemMatcher": [] },
+    { "label": "Start Development (desktop)", "type": "shell", "command": "npm run tauri dev", "options": { "cwd": "${workspaceFolder}/apps/desktop" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "Build Debug", "type": "cargo", "command": "build", "args": ["--workspace"], "problemMatcher": ["$rustc"], "group": "build" },
+    { "label": "Build Release (CLI)", "type": "cargo", "command": "build", "args": ["--release", "-p", "spd"], "problemMatcher": ["$rustc"] },
+    { "label": "Build Release (desktop)", "type": "shell", "command": "npx tauri build --no-bundle", "options": { "cwd": "${workspaceFolder}/apps/desktop" }, "problemMatcher": ["$rustc"] },
+    { "label": "Run All Tests", "type": "shell", "command": "cargo test --workspace; if ($?) { Push-Location apps/desktop/src-tauri; cargo test; Pop-Location }; if ($?) { Push-Location apps/desktop; npx vitest run; Pop-Location }", "problemMatcher": ["$rustc"], "group": { "kind": "test", "isDefault": true } },
+    { "label": "Run Security Tests (selftest + deny)", "type": "shell", "command": "cargo run -q -p spd -- selftest --quality; if ($?) { cargo deny check }", "problemMatcher": [] },
+    { "label": "Run Benchmarks", "type": "shell", "command": "pwsh scripts/bench.ps1 -SizesMB 100", "problemMatcher": [] },
+    { "label": "Format Workspace", "type": "shell", "command": "cargo fmt --all; Push-Location apps/desktop/src-tauri; cargo fmt; Pop-Location", "problemMatcher": [] },
+    { "label": "Run Clippy", "type": "shell", "command": "cargo clippy --workspace --all-targets -- -D warnings; if ($?) { Push-Location apps/desktop/src-tauri; cargo clippy --all-targets -- -D warnings; Pop-Location }", "problemMatcher": ["$rustc"] },
+    { "label": "Audit Dependencies", "type": "shell", "command": "cargo deny check; Push-Location apps/desktop; npm audit --omit=dev; Pop-Location", "problemMatcher": [] },
+    { "label": "Frontend checks", "type": "shell", "command": "npm run typecheck; if ($?) { npm run lint }; if ($?) { npx vitest run }", "options": { "cwd": "${workspaceFolder}/apps/desktop" }, "problemMatcher": ["$tsc"] },
+    { "label": "Quality Gate", "dependsOrder": "sequence", "dependsOn": ["Format Workspace", "Run Clippy", "Run All Tests", "Frontend checks", "Run Security Tests (selftest + deny)"], "problemMatcher": [] },
+    { "label": "Generate Installer", "type": "shell", "command": "pwsh scripts/package-windows.ps1", "problemMatcher": [] },
+    { "label": "Check Environment", "type": "shell", "command": "pwsh scripts/check-environment.ps1", "problemMatcher": [] }
+  ]
+}

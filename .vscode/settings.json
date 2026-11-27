@@ -1,0 +1,28 @@
+{
+  // Two Cargo workspaces: the core (repo root) and the Tauri desktop backend.
+  "rust-analyzer.linkedProjects": ["Cargo.toml", "apps/desktop/src-tauri/Cargo.toml"],
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.check.allTargets": true,
+  "rust-analyzer.cargo.targetDir": true,
+  "rust-analyzer.testExplorer": true,
+  // Tests and runnables never touch your real AI history or SPD data.
+  "rust-analyzer.runnables.extraEnv": {
+    "RUST_BACKTRACE": "1",
+    "SPD_HOME": "${workspaceFolder}/target/dev/spd-data",
+    "CLAUDE_CONFIG_DIR": "${workspaceFolder}/target/dev/demo/claude",
+    "CODEX_HOME": "${workspaceFolder}/target/dev/demo/codex"
+  },
+  "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer", "editor.formatOnSave": true },
+  "[toml]": { "editor.defaultFormatter": "tamasfe.even-better-toml" },
+  "typescript.tsdk": "apps/desktop/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "eslint.workingDirectories": [{ "directory": "apps/desktop", "changeProcessCWD": true }],
+  "tailwindCSS.experimental.configFile": "apps/desktop/src/styles.css",
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "prettier.printWidth": 140,
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "files.eol": "\n",
+  "files.exclude": { "**/target": true, "**/node_modules": true },
+  "search.exclude": { "**/target": true, "**/node_modules": true, "**/dist": true, "Cargo.lock": true, "**/package-lock.json": true }
+}

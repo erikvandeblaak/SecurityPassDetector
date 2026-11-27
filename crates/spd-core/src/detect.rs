@@ -39,6 +39,21 @@ pub struct Detector {
     enabled: Vec<bool>,
 }
 
+/// Ascending or descending digit run such as `0123456789` or `987654` (separators ignored).
+fn is_digit_run(v: &str) -> bool {
+    let d: Vec<i32> = v
+        .chars()
+        .filter_map(|c| c.to_digit(10))
+        .map(|x| x as i32)
+        .collect();
+    if d.len() < 6 || v.chars().any(|c| c.is_alphabetic()) {
+        return false;
+    }
+    let up = d.windows(2).all(|w| w[1] == (w[0] + 1) % 10);
+    let down = d.windows(2).all(|w| w[1] == (w[0] + 9) % 10);
+    up || down
+}
+
 /// Values that are certainly not a secret.
 fn is_strong_placeholder(v: &str) -> bool {
     let t = v.trim();
@@ -111,6 +126,9 @@ fn is_strong_placeholder(v: &str) -> bool {
         "{{",
     ];
     if CONTAINS.iter().any(|p| l.contains(p)) {
+        return true;
+    }
+    if is_digit_run(t) {
         return true;
     }
     const EXACT: &[&str] = &[
@@ -386,11 +404,15 @@ impl Detector {
             Validator::Jwt => validate::jwt(value),
             Validator::BasicAuth => validate::basic_auth(value),
             Validator::Complex => validate::complex(value),
+            Validator::TokenLike => validate::token_like(value),
         };
         if !ok {
             return None;
         }
-        if !matches!(rule.validator, Validator::None | Validator::Complex) {
+        if !matches!(
+            rule.validator,
+            Validator::None | Validator::Complex | Validator::TokenLike
+        ) {
             confidence += 10;
             notes.push("checksum / structure valid");
         }

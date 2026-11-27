@@ -187,6 +187,12 @@ pub fn basic_auth(s: &str) -> bool {
     }
 }
 
+/// Token-like: has a digit, or mixes upper- and lowercase.
+pub fn token_like(s: &str) -> bool {
+    s.chars().any(|c| c.is_ascii_digit())
+        || (s.chars().any(|c| c.is_uppercase()) && s.chars().any(|c| c.is_lowercase()))
+}
+
 /// Password-like complexity: >= 3 character classes, or >= 2 classes and length >= 12.
 pub fn complex(s: &str) -> bool {
     let n = s.chars().count();
@@ -216,6 +222,10 @@ mod tests {
         assert!(!complex("incorrect"));
         assert!(!complex("required"));
         assert!(!complex("Welcome"));
+        assert!(token_like("a8f3k2"));
+        assert!(token_like("AbCdEfGh"));
+        assert!(!token_like("private-keys"));
+        assert!(!token_like("my-app-secret"));
     }
 
     #[test]

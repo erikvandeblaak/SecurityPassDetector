@@ -1,0 +1,14 @@
+# gitleaks configuration for this repository (CI). The listed files contain deliberately synthetic or
+# publicly documented test values (AWS documentation example key, ISO example IBANs, test card numbers,
+# test BSN, rule regexes). Real-looking tokens are never committed: canaries are generated at runtime.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic / public test values and rule definitions"
+paths = [
+  '''crates/spd-core/src/(detect|mask|validate|quality|scanfile|testdata|redact|store|report|jsonscan)\.rs''',
+  '''apps/cli/tests/.*\.rs''',
+  '''rules/.*\.toml''',
+  '''docs/.*\.md''',
+]

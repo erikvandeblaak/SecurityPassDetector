@@ -160,6 +160,11 @@ pub fn corpus() -> Vec<Case> {
         "import { SecretManager } from '@aws-sdk/client-secrets-manager';",
         "let secret_name = config.secret_name;",
         "SECRET_NAME=my-app-secret",
+        // Regressions found by scanning this repository with SPD itself (dogfooding):
+        r#""age-secret-key" => "private-keys","#,
+        "const ALNUM: &[u8] = b\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\";",
+        "call 0123456789 for support",
+        r#"regex = '''-----BEGIN OpenVPN Static key V1-----[\s\S]{20,}?'''"#,
     ] {
         let kind = if t.contains("${")
             || t.contains("your_")
