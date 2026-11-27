@@ -35,9 +35,14 @@ pwsh scripts/package-windows.ps1      # dist\: CLI, NSIS + MSI, SHA256SUMS.txt, 
 bash scripts/package-linux.sh         # on Linux: CLI, .deb, AppImage, SHA256SUMS.txt
 ```
 
-The NSIS installer installs per user (no administrator rights) and adds no background services or autostart.
-Uninstalling keeps `%LOCALAPPDATA%\SecurityPassDetector`; remove it via Settings → "Delete all data" or
-`spd purge --yes` first if desired.
+The NSIS installer installs per user into `%LOCALAPPDATA%\SecurityPassDetector` (no administrator rights,
+verified 2026-11-27 from a non-elevated shell), creates a Start-menu shortcut and adds no services, scheduled
+tasks or autostart entries. Application data lives separately in `%LOCALAPPDATA%\com.vandeblaak.securitypassdetector`:
+uninstalling keeps it by default; the uninstaller's "Delete the application data" option, Settings → "Delete all
+data" or `spd purge --yes` remove it. Silent install / uninstall: `setup.exe /S`, `uninstall.exe /S`.
+
+The MSI is built for managed deployments. Tauri's WiX template installs per machine, which requires
+administrator rights; the MSI was built but not install-tested (the NSIS setup is the recommended download).
 
 **Code signing:** builds are unsigned (no certificate available). Windows SmartScreen may warn; verify the
 SHA-256 checksums.

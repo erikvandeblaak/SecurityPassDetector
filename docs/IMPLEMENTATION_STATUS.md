@@ -21,12 +21,13 @@ evidence.
 | Live monitor (notify watcher, debounce, bounded queue), tray, notifications without sensitive data | Code + manual check of start/stop UI |
 | Security hardening: junctions, other profiles, decompression bomb, CSP, minimal capabilities | tests + config |
 | VS Code workspace, environment check, CI, benchmarks, packaging scripts | files in .vscode, scripts, .github |
+| Windows NSIS installer (per user, no admin) + checksums, CycloneDX SBOM, third-party licenses, release notes | 2026-11-27: built with `scripts/package-windows.ps1`; silent install from a non-elevated shell, installed app launched and scanned synthetic data, reinstall kept data, uninstall removed program / shortcut / registry entry and kept data; no services, tasks or autostart |
 
 ## Partially done / not yet verified
 
 | Item | State |
 |---|---|
-| Windows installer (NSIS/MSI) | `scripts/package-windows.ps1` written; installer build not yet run end-to-end |
+| MSI | Built, not install-tested (per-machine, needs admin) |
 | Linux Mint packages | `scripts/package-linux.sh` written; not built or tested on Linux |
 | Live monitor end-to-end | UI and backend implemented; automatic rescan after a file change not yet exercised in an automated test |
 | "Open in VS Code" | Command implemented with a fixed executable path; not clicked during QA (it would launch an editor) |
@@ -41,7 +42,7 @@ evidence.
 
 ## Next actions
 
-1. Run `scripts/package-windows.ps1` and test install / uninstall as a normal user.
+1. Code signing (SignPath Foundation or a certificate) so SmartScreen does not warn.
 2. Automated test for the live monitor (write to a temp agent dir, expect a `monitor://scan` event).
 3. Localize risk-factor labels (structured keys instead of English strings).
 4. Linux CI run and a Linux Mint validation.

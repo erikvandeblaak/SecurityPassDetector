@@ -8,8 +8,9 @@ folders you choose. Discovery reads file names, sizes and dates only. Credential
 (`.credentials.json`, `auth.json`) are never read. Other users' profiles are refused unless you
 explicitly allow it.
 
-**What it stores** (in `%LOCALAPPDATA%\SecurityPassDetector`, `~/.local/share/securitypassdetector` or
-`~/Library/Application Support/SecurityPassDetector`):
+**What it stores** (in `%LOCALAPPDATA%\com.vandeblaak.securitypassdetector`,
+`~/.local/share/com.vandeblaak.securitypassdetector` or
+`~/Library/Application Support/com.vandeblaak.securitypassdetector`; `SPD_HOME` overrides it):
 - masked values (e.g. `AKIA************WXYZ`) and keyed fingerprints, never full secrets;
 - file paths, line/column, project paths, session ids and timestamps of findings;
 - your remediation statuses, notes and exceptions; scan history;

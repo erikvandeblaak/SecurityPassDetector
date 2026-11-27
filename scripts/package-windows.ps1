@@ -55,7 +55,7 @@ try {
     $sbom | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $dist 'sbom.cdx.json') -Encoding utf8
 
     # --- Third-party licenses ----------------------------------------------------------------
-    $lines = @('# Third-party components', '', 'Generated from cargo metadata and package-lock.json (runtime dependencies only).', '', '| Component | Version | License |', '|---|---|---|')
+    $lines = @('# Third-party components', '', 'Generated from cargo metadata (all resolved crates of both Cargo workspaces, including build, dev and platform-specific dependencies) and package-lock.json (npm runtime dependencies).', '', '| Component | Version | License |', '|---|---|---|')
     $lines += $components | ForEach-Object { "| $($_.name) | $($_.version) | $($_.licenses[0].expression) |" }
     $lines += '', 'Fonts: Inter and JetBrains Mono (SIL Open Font License 1.1), bundled locally.'
     $lines | Set-Content (Join-Path $dist 'THIRD_PARTY_LICENSES.md') -Encoding utf8

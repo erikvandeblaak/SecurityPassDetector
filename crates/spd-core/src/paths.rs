@@ -2,18 +2,24 @@
 
 use std::path::PathBuf;
 
-/// `%LOCALAPPDATA%\SecurityPassDetector` (Windows), `~/.local/share/securitypassdetector` (Linux),
-/// `~/Library/Application Support/SecurityPassDetector` (macOS).
+/// Application identifier; also the Tauri bundle identifier.
+pub const APP_ID: &str = "com.vandeblaak.securitypassdetector";
+
+/// `<local data dir>/com.vandeblaak.securitypassdetector`:
+/// `%LOCALAPPDATA%\com.vandeblaak.securitypassdetector` (Windows),
+/// `~/.local/share/com.vandeblaak.securitypassdetector` (Linux),
+/// `~/Library/Application Support/com.vandeblaak.securitypassdetector` (macOS).
+///
+/// Deliberately separate from the per-user install folder (`%LOCALAPPDATA%\SecurityPassDetector`):
+/// uninstalling keeps the data by default, and the uninstaller's "delete application data" option
+/// removes exactly this folder.
 pub fn data_dir() -> PathBuf {
     if let Some(h) = std::env::var_os("SPD_HOME").filter(|v| !v.is_empty()) {
         return PathBuf::from(h);
     }
-    let base = dirs::data_local_dir().unwrap_or_else(std::env::temp_dir);
-    if cfg!(target_os = "linux") {
-        base.join("securitypassdetector")
-    } else {
-        base.join("SecurityPassDetector")
-    }
+    dirs::data_local_dir()
+        .unwrap_or_else(std::env::temp_dir)
+        .join(APP_ID)
 }
 
 pub fn database() -> PathBuf {
