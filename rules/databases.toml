@@ -1,0 +1,99 @@
+# Database credentials and connection strings.
+
+[[rule]]
+id = "db-uri-password"
+name = "Database connection URI with password"
+category = "databases"
+severity = "critical"
+confidence = 90
+regex = '''(?i)\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqps?|mssql|sqlserver|cockroachdb|clickhouse|couchdb|neo4j(?:\+s)?|bolt|ftp|sftp|smtps?|ldaps?)://[^\s:/@"'`]{1,128}:([^\s@/"'`]{3,256})@[^\s/"'`]+'''
+secret_group = 1
+keywords = ["://"]
+reveal = 2
+mask = "prefix"
+remediation = "database"
+description = "A connection URI that embeds a password (database, message broker, FTP, SMTP or LDAP)."
+
+[[rule]]
+id = "jdbc-password"
+name = "JDBC URL password"
+category = "databases"
+severity = "critical"
+confidence = 85
+regex = '''(?i)jdbc:[a-z0-9]+:[^\s"']*?[;?&]password=([^;&\s"']{3,})'''
+secret_group = 1
+keywords = ["jdbc:"]
+reveal = 2
+mask = "prefix"
+remediation = "database"
+description = "Password inside a JDBC connection URL."
+
+[[rule]]
+id = "ado-connection-string-password"
+name = "Connection string Password="
+category = "databases"
+severity = "critical"
+confidence = 80
+regex = '''(?i)(?:server|data source|host|user id|uid|database|initial catalog)=[^;"']{1,200};[^"'\n]{0,300}?\b(?:password|pwd)=([^;"'\s]{3,})'''
+secret_group = 1
+keywords = ["password=", "pwd="]
+reveal = 2
+mask = "prefix"
+remediation = "database"
+description = "ADO.NET / ODBC style connection string with a password."
+
+[[rule]]
+id = "db-password-env"
+name = "Database password environment variable"
+category = "databases"
+severity = "critical"
+confidence = 85
+regex = '''(?i)\b(?:PGPASSWORD|MYSQL_PWD|MYSQL_PASSWORD|MYSQL_ROOT_PASSWORD|MARIADB_PASSWORD|MARIADB_ROOT_PASSWORD|POSTGRES_PASSWORD|MONGO_INITDB_ROOT_PASSWORD|MONGODB_PASSWORD|REDIS_PASSWORD|REDISCLI_AUTH|MSSQL_SA_PASSWORD|SA_PASSWORD|DB_PASSWORD|DB_PASS|DATABASE_PASSWORD|ELASTIC_PASSWORD)["']?\s*(?:=|:)\s*["']?([^\s"'`,;]{3,})'''
+secret_group = 1
+keywords = ["password", "_pwd", "_pass", "rediscli_auth"]
+reveal = 2
+mask = "prefix"
+remediation = "database"
+description = "Database password set through a well-known environment variable (Docker, Laravel, CI, shell)."
+
+[[rule]]
+id = "mysql-cli-password"
+name = "MySQL -p password on the command line"
+category = "databases"
+severity = "high"
+confidence = 85
+regex = '''(?i)\b(?:mysql|mysqldump|mariadb|mariadb-dump|mysqladmin)\b[^|;&\n]*?\s-p([^\s'"\-][^\s'"]{2,})'''
+secret_group = 1
+keywords = ["mysql", "mariadb"]
+reveal = 2
+mask = "prefix"
+remediation = "database"
+description = "MySQL / MariaDB client invoked with an inline password (-pSECRET)."
+
+[[rule]]
+id = "redis-auth-command"
+name = "Redis AUTH / -a password"
+category = "databases"
+severity = "high"
+confidence = 75
+regex = '''(?i)\bredis-cli\b[^|;&\n]*?\s-a\s+['"]?([^\s'"]{3,})|\bAUTH\s+(?:default\s+)?['"]?([^\s'"]{8,})['"]?\s*$'''
+secret_group = 1
+keywords = ["redis-cli", "auth "]
+reveal = 2
+mask = "prefix"
+remediation = "database"
+description = "Redis password on the command line."
+
+[[rule]]
+id = "laravel-db-password"
+name = "Laravel / PHP DB password"
+category = "databases"
+severity = "critical"
+confidence = 80
+regex = '''(?i)['"](?:password|db_password)['"]\s*=>\s*(?:env\(\s*['"][A-Z_]+['"]\s*,\s*)?['"]([^'"]{3,})['"]'''
+secret_group = 1
+keywords = ["=>"]
+reveal = 2
+mask = "prefix"
+remediation = "database"
+description = "Hardcoded password in a PHP array (config/database.php or similar)."

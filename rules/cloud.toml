@@ -1,0 +1,202 @@
+# Cloud platform credentials.
+
+[[rule]]
+id = "aws-access-key-id"
+token = true
+name = "AWS access key ID"
+category = "cloud"
+severity = "critical"
+confidence = 90
+regex = '''\b((?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16})\b'''
+secret_group = 1
+keywords = ["akia", "asia", "abia", "acca"]
+remediation = "aws"
+description = "AWS access key ID. Together with its secret access key it grants API access to your AWS account."
+
+[[rule]]
+id = "aws-secret-access-key"
+name = "AWS secret access key"
+category = "cloud"
+severity = "critical"
+confidence = 90
+regex = '''(?i)aws_?secret_?(?:access_?)?key["']?\s*(?:[=:]|=>)\s*["']?([A-Za-z0-9/+=]{40})(?:["'\s,;]|$)'''
+secret_group = 1
+keywords = ["aws_secret", "awssecret", "secret_access_key", "secretaccesskey"]
+entropy_min = 3.5
+remediation = "aws"
+description = "AWS secret access key."
+
+[[rule]]
+id = "aws-session-token"
+name = "AWS session token"
+category = "cloud"
+severity = "high"
+confidence = 85
+regex = '''(?i)aws_?session_?token["']?\s*(?:[=:]|=>)\s*["']?([A-Za-z0-9/+=]{100,})'''
+secret_group = 1
+keywords = ["session_token", "sessiontoken"]
+remediation = "aws"
+description = "Temporary AWS session token (expires, but is valid until then)."
+
+[[rule]]
+id = "azure-storage-account-key"
+name = "Azure storage account key"
+category = "cloud"
+severity = "critical"
+confidence = 90
+regex = '''(?i)AccountKey=([A-Za-z0-9+/]{86}==)'''
+secret_group = 1
+keywords = ["accountkey="]
+remediation = "azure"
+description = "Full access to an Azure storage account."
+
+[[rule]]
+id = "azure-sas-signature"
+name = "Azure SAS token signature"
+category = "cloud"
+severity = "high"
+confidence = 75
+regex = '''[?&]sv=20\d\d-\d\d-\d\d[^\s"']*?[?&]sig=([A-Za-z0-9%+/=]{40,})'''
+secret_group = 1
+keywords = ["sig="]
+remediation = "azure"
+description = "Shared access signature granting scoped access to Azure storage."
+
+[[rule]]
+id = "azure-client-secret"
+token = true
+name = "Azure AD / Entra client secret"
+category = "cloud"
+severity = "critical"
+confidence = 85
+regex = '''(?:^|[^A-Za-z0-9_~.\-])([A-Za-z0-9_~.]{3}\dQ~[A-Za-z0-9_~.\-]{31,34})(?:[^A-Za-z0-9_~.\-]|$)'''
+secret_group = 1
+keywords = ["q~"]
+entropy_min = 3.5
+remediation = "azure"
+description = "Entra ID application client secret."
+
+[[rule]]
+id = "gcp-oauth-client-secret"
+token = true
+name = "Google OAuth client secret"
+category = "cloud"
+severity = "high"
+confidence = 95
+regex = '''\b(GOCSPX-[A-Za-z0-9_\-]{28})(?:[^A-Za-z0-9_\-]|$)'''
+secret_group = 1
+keywords = ["gocspx-"]
+reveal = 7
+remediation = "gcp"
+description = "Google OAuth 2.0 client secret."
+
+[[rule]]
+id = "gcp-service-account"
+name = "Google Cloud service account key file"
+category = "cloud"
+severity = "critical"
+confidence = 90
+regex = '''"type"\s*:\s*"service_account"[\s\S]{0,400}?"private_key_id"\s*:\s*"([a-f0-9]{40})"'''
+secret_group = 1
+keywords = ["service_account"]
+remediation = "gcp"
+description = "Service account JSON key. The embedded private key is reported separately."
+
+[[rule]]
+id = "google-oauth-access-token"
+name = "Google OAuth access token"
+category = "cloud"
+severity = "medium"
+confidence = 85
+regex = '''\bya29\.[A-Za-z0-9_\-]{30,}'''
+keywords = ["ya29."]
+reveal = 5
+remediation = "oauth"
+description = "Short-lived Google OAuth access token."
+
+[[rule]]
+id = "digitalocean-token"
+name = "DigitalOcean token"
+category = "cloud"
+severity = "critical"
+confidence = 95
+regex = '''\bdo[opr]_v1_[a-f0-9]{64}\b'''
+keywords = ["dop_v1_", "doo_v1_", "dor_v1_"]
+reveal = 7
+remediation = "api-key"
+description = "DigitalOcean personal access / OAuth / refresh token."
+
+[[rule]]
+id = "cloudflare-api-token"
+name = "Cloudflare API token"
+category = "cloud"
+severity = "high"
+confidence = 70
+regex = '''(?i)(?:cloudflare|\bcf)[\w\-]{0,20}(?:token|key)["']?\s*(?:[=:]|=>)\s*["']?([A-Za-z0-9_\-]{40})\b'''
+secret_group = 1
+keywords = ["cloudflare", "cf_", "cf-"]
+entropy_min = 3.5
+remediation = "api-key"
+description = "Cloudflare API token."
+
+[[rule]]
+id = "cloudflare-global-api-key"
+name = "Cloudflare global API key"
+category = "cloud"
+severity = "critical"
+confidence = 75
+regex = '''(?i)(?:cloudflare|\bcf)[\w\-]{0,20}key["']?\s*(?:[=:]|=>)\s*["']?([a-f0-9]{37})\b'''
+secret_group = 1
+keywords = ["cloudflare", "cf_", "cf-"]
+remediation = "api-key"
+description = "Cloudflare global API key (full account access)."
+
+[[rule]]
+id = "hetzner-api-token"
+name = "Hetzner Cloud API token"
+category = "cloud"
+severity = "high"
+confidence = 70
+regex = '''(?i)(?:hcloud|hetzner)[\w\-]{0,20}(?:token|key)["']?\s*(?:[=:]|=>)\s*["']?([A-Za-z0-9]{64})\b'''
+secret_group = 1
+keywords = ["hcloud", "hetzner"]
+remediation = "api-key"
+description = "Hetzner Cloud project API token."
+
+[[rule]]
+id = "vercel-token"
+token = true
+name = "Vercel token"
+category = "cloud"
+severity = "high"
+confidence = 70
+regex = '''(?i)vercel[\w\-]{0,20}token["']?\s*(?:[=:]|=>)\s*["']?([A-Za-z0-9]{24})\b|\b(vc[pkar]_[A-Za-z0-9]{40,60})\b'''
+secret_group = 1
+keywords = ["vercel", "vcp_", "vck_", "vca_", "vcr_"]
+remediation = "api-key"
+description = "Vercel access token."
+
+[[rule]]
+id = "netlify-token"
+token = true
+name = "Netlify token"
+category = "cloud"
+severity = "high"
+confidence = 75
+regex = '''\b(nfp_[A-Za-z0-9]{36,40})\b|(?i)netlify[\w\-]{0,20}token["']?\s*(?:[=:]|=>)\s*["']?([A-Za-z0-9_\-]{40,50})\b'''
+secret_group = 1
+keywords = ["nfp_", "netlify"]
+remediation = "api-key"
+description = "Netlify personal access token."
+
+[[rule]]
+id = "flyio-token"
+name = "Fly.io token"
+category = "cloud"
+severity = "high"
+confidence = 85
+regex = '''\bFlyV1 fm[12]_[A-Za-z0-9+/=_,\-]{40,}|\bfo1_[A-Za-z0-9_\-]{40,}'''
+keywords = ["flyv1", "fo1_"]
+reveal = 6
+remediation = "api-key"
+description = "Fly.io API / deploy token."

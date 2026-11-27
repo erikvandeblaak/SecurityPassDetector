@@ -1,0 +1,30 @@
+# Financial data. Checksums reduce false positives; a valid checksum does NOT mean the number is real.
+
+[[rule]]
+id = "credit-card"
+name = "Payment card number"
+category = "financial"
+severity = "high"
+confidence = 70
+regex = '''(?:^|[^0-9])((?:4\d{3}|5[1-5]\d{2}|2(?:2[2-9]\d|[3-6]\d{2}|7[01]\d|720)|3[47]\d{2}|6(?:011|5\d{2}))(?:[ \-]?\d{4}){2}[ \-]?\d{1,4}(?:\d{3})?)(?:[^0-9]|$)'''
+secret_group = 1
+validator = "luhn"
+privacy = true
+reveal = 0
+mask = "edges"
+remediation = "financial"
+description = "Visa / Mastercard / Amex / Discover number that passes the Luhn check."
+
+[[rule]]
+id = "iban"
+name = "IBAN"
+category = "financial"
+severity = "medium"
+confidence = 80
+regex = '''\b([A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?)\b'''
+secret_group = 1
+validator = "iban"
+privacy = true
+reveal = 4
+remediation = "personal-data"
+description = "International bank account number with a valid ISO 13616 checksum."

@@ -1,0 +1,32 @@
+# Your own rules: confidential project names, customer names, internal URLs, company identifiers.
+# This built-in file is intentionally empty. Copy the example below into
+#   <data dir>/rules/custom.toml   (see `spd doctor` for the data dir)
+# or pass a file with `spd scan --rules my-rules.toml`. Validate with `spd rules validate <file>`.
+#
+# [[rule]]
+# id = "acme-project-codename"
+# name = "Confidential project codename"
+# category = "confidential"
+# severity = "medium"
+# confidence = 80
+# regex = '''(?i)\b(?:project[ -]?phoenix|operation[ -]?bluebird)\b'''
+# keywords = ["phoenix", "bluebird"]
+# privacy = true
+# mask = "prefix"
+# reveal = 64
+# remediation = "confidential"
+# description = "Internal codename that must not leave the company."
+#
+# [[rule]]
+# id = "acme-internal-url"
+# name = "Internal Acme URL"
+# category = "confidential"
+# severity = "low"
+# confidence = 90
+# regex = '''https?://[a-z0-9.\-]+\.acme-internal\.example\b[^\s"']*'''
+# keywords = ["acme-internal"]
+# privacy = true
+# mask = "prefix"
+# reveal = 40
+# remediation = "confidential"
+# description = "Link to an internal system."

@@ -1,0 +1,91 @@
+# Private keys and cryptographic material.
+
+[[rule]]
+id = "pem-private-key"
+name = "Private key (PEM)"
+category = "private-keys"
+severity = "critical"
+confidence = 95
+regex = '''-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?)-----(?:\\[nr]|[\s\S]){20,}?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|$)'''
+keywords = ["private key"]
+mask = "label"
+remediation = "private-key"
+description = "PEM-encoded private key (RSA, EC, DSA, OpenSSH, PKCS#8, PGP). Anyone with it can impersonate the key owner."
+
+[[rule]]
+id = "putty-private-key"
+name = "PuTTY private key"
+category = "private-keys"
+severity = "critical"
+confidence = 95
+regex = '''PuTTY-User-Key-File-[23]:[\s\S]{0,400}?Private-Lines:\s*\d+(?:\\[nr]|\s)+([A-Za-z0-9+/=]{20,})'''
+secret_group = 1
+keywords = ["putty-user-key-file"]
+mask = "label"
+remediation = "private-key"
+description = "PuTTY .ppk private key."
+
+[[rule]]
+id = "wireguard-private-key"
+token = true
+name = "WireGuard private key"
+category = "private-keys"
+severity = "critical"
+confidence = 90
+regex = '''(?i)PrivateKey\s*=\s*([A-Za-z0-9+/]{42}[AEIMQUYcgkosw480]=)'''
+secret_group = 1
+keywords = ["privatekey"]
+reveal = 3
+remediation = "private-key"
+description = "WireGuard interface private key (VPN access)."
+
+[[rule]]
+id = "age-secret-key"
+name = "age secret key"
+category = "private-keys"
+severity = "critical"
+confidence = 95
+regex = '''\bAGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}\b'''
+keywords = ["age-secret-key-1"]
+reveal = 16
+remediation = "private-key"
+description = "age encryption secret key."
+
+[[rule]]
+id = "kube-client-key-data"
+name = "Kubernetes client key / token"
+category = "private-keys"
+severity = "critical"
+confidence = 85
+regex = '''(?i)\bclient-key-data:\s*([A-Za-z0-9+/=]{40,})'''
+secret_group = 1
+keywords = ["client-key-data"]
+mask = "label"
+remediation = "kubernetes"
+description = "Base64 client private key from a kubeconfig file (cluster access)."
+
+[[rule]]
+id = "crypto-seed-phrase"
+name = "Possible cryptocurrency seed phrase"
+category = "private-keys"
+severity = "critical"
+confidence = 60
+regex = '''(?i)(?:seed[ _-]?phrase|mnemonic|recovery[ _-]?phrase|secret[ _-]?recovery)["']?\s*[:=]?\s*["']?((?:[a-z]{3,8}[ ,]+){11,23}[a-z]{3,8})\b'''
+secret_group = 1
+keywords = ["seed", "mnemonic", "recovery"]
+mask = "label"
+remediation = "seed-phrase"
+description = "A 12-24 word phrase next to a seed / mnemonic keyword. Whoever has it controls the wallet."
+
+[[rule]]
+id = "recovery-codes"
+name = "Possible 2FA recovery codes"
+category = "private-keys"
+severity = "high"
+confidence = 55
+regex = '''(?i)(?:recovery|backup)[ _-]?codes?["']?\s*[:=]?\s*\[?\s*["']?((?:[a-z0-9]{4,5}-[a-z0-9]{4,5}["',\s]+){3,}[a-z0-9]{4,5}-[a-z0-9]{4,5})'''
+secret_group = 1
+keywords = ["recovery", "backup code", "backup_code"]
+mask = "label"
+remediation = "recovery-codes"
+description = "Two-factor authentication backup codes bypass the second factor."

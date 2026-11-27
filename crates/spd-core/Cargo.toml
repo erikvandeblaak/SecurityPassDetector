@@ -1,0 +1,35 @@
+[package]
+name = "spd-core"
+description = "SecurityPassDetector scan engine: source discovery, transcript parsing, secret detection, risk, reporting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+regex.workspace = true
+aho-corasick.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+hex.workspace = true
+rayon.workspace = true
+walkdir.workspace = true
+thiserror.workspace = true
+dirs.workspace = true
+getrandom.workspace = true
+rusqlite.workspace = true
+base64 = "0.22"
+ruzstd = "0.8"
+zeroize = "1"
+
+[dev-dependencies]
+tempfile.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

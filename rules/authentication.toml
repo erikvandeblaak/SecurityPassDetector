@@ -1,0 +1,246 @@
+# Authentication tokens, framework secrets and developer platform tokens.
+
+[[rule]]
+id = "github-token"
+name = "GitHub token"
+category = "authentication"
+severity = "critical"
+confidence = 95
+regex = '''\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255})\b'''
+keywords = ["ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_"]
+reveal = 4
+remediation = "github"
+description = "GitHub personal access / OAuth / app token. Grants access to repositories and possibly organizations."
+
+[[rule]]
+id = "gitlab-token"
+name = "GitLab token"
+category = "authentication"
+severity = "critical"
+confidence = 95
+regex = '''\bgl(?:pat|ptt|dt|rt|cbt|imt|oas|ft|agent)-[A-Za-z0-9_\-]{20,}\b'''
+keywords = ["glpat-", "glptt-", "gldt-", "glrt-", "glcbt-", "glimt-", "gloas-", "glft-", "glagent-"]
+reveal = 6
+remediation = "api-key"
+description = "GitLab personal / pipeline / deploy / runner token."
+
+[[rule]]
+id = "bitbucket-app-password"
+name = "Bitbucket / Atlassian app password"
+category = "authentication"
+severity = "high"
+confidence = 85
+regex = '''\bATBB[A-Za-z0-9_=.\-]{28,}'''
+keywords = ["atbb"]
+reveal = 4
+remediation = "api-key"
+description = "Bitbucket app password / repository access token."
+
+[[rule]]
+id = "npm-token"
+name = "npm access token"
+category = "authentication"
+severity = "high"
+confidence = 95
+regex = '''\bnpm_[A-Za-z0-9]{36}\b'''
+keywords = ["npm_"]
+reveal = 4
+remediation = "package-registry"
+description = "npm token; may allow publishing packages (supply-chain risk)."
+
+[[rule]]
+id = "npmrc-auth"
+name = ".npmrc _authToken / _auth"
+category = "authentication"
+severity = "high"
+confidence = 85
+regex = '''(?i)(?:^|[\s:])_auth(?:Token)?\s*=\s*["']?([^\s"'$]{8,})'''
+secret_group = 1
+keywords = ["_auth"]
+reveal = 3
+remediation = "package-registry"
+description = "Registry credential from an .npmrc file."
+
+[[rule]]
+id = "pypi-token"
+name = "PyPI upload token"
+category = "authentication"
+severity = "high"
+confidence = 95
+regex = '''\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\-]{50,}'''
+keywords = ["pypi-ageichlwas5vcmc"]
+reveal = 8
+remediation = "package-registry"
+description = "PyPI API token; may allow publishing packages."
+
+[[rule]]
+id = "dockerhub-token"
+name = "Docker Hub personal access token"
+category = "authentication"
+severity = "high"
+confidence = 95
+regex = '''\bdckr_(?:pat|oat)_[A-Za-z0-9_\-]{27,}'''
+keywords = ["dckr_"]
+reveal = 9
+remediation = "package-registry"
+description = "Docker Hub access token."
+
+[[rule]]
+id = "docker-config-auth"
+name = "Docker registry auth (config.json)"
+category = "authentication"
+severity = "high"
+confidence = 80
+regex = '''"auth"\s*:\s*"([A-Za-z0-9+/]{12,}={0,2})"'''
+secret_group = 1
+keywords = ["\"auth\""]
+validator = "basic-auth"
+reveal = 2
+remediation = "package-registry"
+description = "Base64 user:password for a container registry."
+
+[[rule]]
+id = "nuget-api-key"
+name = "NuGet API key"
+category = "authentication"
+severity = "high"
+confidence = 80
+regex = '''\boy2[a-z0-9]{43}\b'''
+keywords = ["oy2"]
+entropy_min = 3.5
+remediation = "package-registry"
+description = "NuGet.org API key."
+
+[[rule]]
+id = "rubygems-api-key"
+name = "RubyGems API key"
+category = "authentication"
+severity = "high"
+confidence = 95
+regex = '''\brubygems_[a-f0-9]{48}\b'''
+keywords = ["rubygems_"]
+reveal = 10
+remediation = "package-registry"
+description = "RubyGems API key."
+
+[[rule]]
+id = "jwt"
+name = "JSON Web Token"
+category = "authentication"
+severity = "high"
+confidence = 85
+regex = '''\beyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}'''
+keywords = ["eyj"]
+validator = "jwt"
+reveal = 10
+remediation = "session-token"
+description = "Signed token; often a session or API credential until it expires."
+
+[[rule]]
+id = "bearer-token"
+name = "Bearer token"
+category = "authentication"
+severity = "high"
+confidence = 70
+regex = '''(?i)\bbearer\s+([A-Za-z0-9._~+/\-]{20,}=*)'''
+secret_group = 1
+keywords = ["bearer"]
+entropy_min = 3.0
+reveal = 4
+remediation = "session-token"
+description = "HTTP Authorization bearer token."
+
+[[rule]]
+id = "basic-auth-header"
+name = "HTTP Basic credentials"
+category = "authentication"
+severity = "high"
+confidence = 80
+regex = '''(?i)\bauthorization["']?\s*[:=]\s*["']?basic\s+([A-Za-z0-9+/]{8,}={0,2})'''
+secret_group = 1
+keywords = ["basic"]
+validator = "basic-auth"
+reveal = 2
+remediation = "password"
+description = "Base64 user:password in an Authorization header."
+
+[[rule]]
+id = "api-key-header"
+name = "API key HTTP header"
+category = "authentication"
+severity = "high"
+confidence = 75
+regex = '''(?i)\b(?:x-api-key|api-key|x-auth-token|x-access-token|private-token|x-goog-api-key|anthropic-api-key|openai-api-key)["']?\s*:\s*["']?([A-Za-z0-9._~+/\-]{16,})'''
+secret_group = 1
+keywords = ["api-key", "auth-token", "access-token", "private-token"]
+entropy_min = 3.0
+remediation = "api-key"
+description = "Credential passed in a request header (curl -H, fetch, HTTP client config)."
+
+[[rule]]
+id = "laravel-app-key"
+name = "Laravel APP_KEY"
+category = "authentication"
+severity = "critical"
+confidence = 90
+regex = '''\bAPP_KEY\s*=\s*["']?(base64:[A-Za-z0-9+/]{40,}={0,2})'''
+secret_group = 1
+keywords = ["app_key"]
+reveal = 9
+remediation = "framework-secret"
+description = "Laravel encryption key. Allows decrypting cookies / encrypted data and, in some setups, remote code execution."
+
+[[rule]]
+id = "django-secret-key"
+name = "Django SECRET_KEY"
+category = "authentication"
+severity = "critical"
+confidence = 85
+regex = '''\b(?:DJANGO_)?SECRET_KEY\s*[=:]\s*["']((?:django-insecure-)?[^"'\s]{30,})["']'''
+secret_group = 1
+keywords = ["secret_key"]
+entropy_min = 3.5
+remediation = "framework-secret"
+description = "Django signing key (sessions, password reset tokens, CSRF)."
+
+[[rule]]
+id = "framework-signing-secret"
+name = "Framework signing secret"
+category = "authentication"
+severity = "high"
+confidence = 80
+regex = '''(?i)\b(?:secret_key_base|NEXTAUTH_SECRET|AUTH_SECRET|JWT_SECRET|SESSION_SECRET|COOKIE_SECRET|APP_SECRET|SYMFONY_SECRET|FLASK_SECRET_KEY|SECRET_KEY_BASE|ENCRYPTION_KEY|SIGNING_KEY|WEBHOOK_SECRET|STRIPE_WEBHOOK_SECRET|GITHUB_WEBHOOK_SECRET)["']?\s*(?:[=:]|=>)\s*["']?([^\s"'`,;]{12,})'''
+secret_group = 1
+keywords = ["secret", "encryption_key", "signing_key"]
+entropy_min = 3.0
+reveal = 2
+remediation = "framework-secret"
+description = "Secret used to sign sessions, cookies, JWTs or webhooks."
+
+[[rule]]
+id = "oauth-client-secret"
+name = "OAuth client secret / refresh token"
+category = "authentication"
+severity = "high"
+confidence = 75
+regex = '''(?i)["']?(?:client_secret|refresh_token|access_token|id_token)["']?\s*(?:[=:]|=>)\s*["']?([A-Za-z0-9._~+/\-]{16,}=*)'''
+secret_group = 1
+keywords = ["client_secret", "refresh_token", "access_token", "id_token"]
+entropy_min = 3.2
+reveal = 3
+remediation = "oauth"
+description = "OAuth client secret or token stored as a key/value pair."
+
+[[rule]]
+id = "session-cookie"
+name = "Session cookie"
+category = "authentication"
+severity = "medium"
+confidence = 60
+regex = '''(?i)\b(?:cookie|set-cookie)["']?\s*:\s*["']?[^\n"']*?\b(?:session(?:id)?|sid|laravel_session|connect\.sid|PHPSESSID|_session|auth_token|remember_token)=([A-Za-z0-9%._\-]{16,})'''
+secret_group = 1
+keywords = ["cookie"]
+entropy_min = 3.0
+reveal = 3
+remediation = "session-token"
+description = "Session cookie value; may allow taking over a logged-in session."

@@ -1,0 +1,86 @@
+# Infrastructure details. Mostly informational: they help an attacker map your network but are not
+# credentials by themselves. Generic secret assignments live here too.
+
+[[rule]]
+id = "generic-secret-assignment"
+name = "Secret-looking assignment"
+category = "infrastructure"
+severity = "medium"
+confidence = 55
+regex = '''(?i)\b[A-Z0-9_.\-]*(?:SECRET|TOKEN|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY|AUTH_?KEY|CREDENTIALS?|MASTER_?KEY)[A-Z0-9_.\-]*["']?\s*(?:=|:|=>|:=)\s*["']?([A-Za-z0-9+/=_\-.~!@#%^&*]{12,256})'''
+secret_group = 1
+keywords = ["secret", "token", "key", "credential"]
+entropy_min = 3.3
+reveal = 3
+remediation = "generic"
+description = "A high-entropy value assigned to a key whose name suggests a secret."
+
+[[rule]]
+id = "high-entropy-string"
+name = "High-entropy string"
+category = "infrastructure"
+severity = "low"
+confidence = 30
+regex = '''(?:^|[^A-Za-z0-9+/_\-])([A-Za-z0-9+/_\-]{32,128}={0,2})(?:[^A-Za-z0-9+/_\-=]|$)'''
+secret_group = 1
+entropy_min = 4.4
+deep_only = true
+reveal = 3
+remediation = "generic"
+description = "Random-looking string without a recognisable format (Deep Scan only). Many of these are harmless."
+
+[[rule]]
+id = "private-ipv4"
+name = "Private IPv4 address"
+category = "infrastructure"
+severity = "info"
+confidence = 90
+regex = '''\b((?:10\.(?:25[0-5]|2[0-4]\d|1?\d?\d)|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d))\b'''
+secret_group = 1
+keywords = ["10.", "172.", "192.168."]
+privacy = true
+mask = "prefix"
+reveal = 20
+remediation = "infrastructure"
+description = "Internal network address (RFC 1918). Reveals network layout; not a credential."
+
+[[rule]]
+id = "internal-hostname"
+name = "Internal hostname"
+category = "infrastructure"
+severity = "info"
+confidence = 70
+regex = '''\b((?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+(?:internal|intranet|corp|lan|local|localdomain|private|prod|svc\.cluster\.local))\b'''
+secret_group = 1
+keywords = [".internal", ".intranet", ".corp", ".lan", ".local", ".private", ".prod"]
+privacy = true
+mask = "prefix"
+reveal = 64
+remediation = "infrastructure"
+description = "Hostname on an internal-only domain."
+
+[[rule]]
+id = "openvpn-inline-key"
+name = "OpenVPN inline key / static key"
+category = "infrastructure"
+severity = "critical"
+confidence = 90
+regex = '''-----BEGIN OpenVPN Static key V1-----[\s\S]{20,}?(?:-----END OpenVPN Static key V1-----|$)'''
+keywords = ["openvpn static key"]
+mask = "label"
+remediation = "private-key"
+description = "OpenVPN tls-auth / tls-crypt static key."
+
+[[rule]]
+id = "ssh-password-auth-hint"
+name = "SSH connection with password"
+category = "infrastructure"
+severity = "medium"
+confidence = 50
+regex = '''(?i)\bssh\s+(?:-[a-z]+\s+\S+\s+)*[a-z0-9._\-]+@[a-z0-9.\-]+\b[^\n]{0,80}?\bpassword\s*[:=]\s*["']?([^\s"']{4,})'''
+secret_group = 1
+keywords = ["ssh"]
+reveal = 2
+mask = "prefix"
+remediation = "ssh"
+description = "An SSH target mentioned together with a password."

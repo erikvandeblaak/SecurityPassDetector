@@ -1,0 +1,27 @@
+[package]
+name = "spd"
+description = "SecurityPassDetector command line interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "spd"
+path = "src/main.rs"
+
+[dependencies]
+spd-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+ctrlc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,268 @@
+# AI platforms and SaaS API keys. All patterns describe public token formats.
+
+[[rule]]
+id = "anthropic-api-key"
+name = "Anthropic API key"
+category = "api-keys"
+severity = "critical"
+confidence = 95
+regex = '''\bsk-ant-[a-z0-9]{2,10}-[A-Za-z0-9_\-]{20,}'''
+keywords = ["sk-ant-"]
+reveal = 10
+remediation = "api-key"
+description = "Anthropic API keys grant billable access to Claude models on your account."
+
+[[rule]]
+id = "openai-api-key"
+name = "OpenAI API key"
+category = "api-keys"
+severity = "critical"
+confidence = 90
+regex = '''\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{20,}|\bsk-[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20}\b|\bsk-[A-Za-z0-9]{40,64}\b'''
+keywords = ["sk-"]
+entropy_min = 3.5
+reveal = 8
+remediation = "api-key"
+description = "OpenAI API keys grant billable access to OpenAI models in your organization."
+
+[[rule]]
+id = "google-api-key"
+token = true
+name = "Google API key (incl. Gemini / AI Studio)"
+category = "api-keys"
+severity = "high"
+confidence = 90
+regex = '''\b(AIza[0-9A-Za-z_\-]{35})(?:[^0-9A-Za-z_\-]|$)'''
+secret_group = 1
+keywords = ["aiza"]
+remediation = "api-key"
+description = "Google API keys can call Gemini, Maps and other Google Cloud APIs, depending on key restrictions."
+
+[[rule]]
+id = "huggingface-token"
+name = "Hugging Face token"
+category = "api-keys"
+severity = "high"
+confidence = 90
+regex = '''\bhf_[A-Za-z0-9]{34,40}\b'''
+keywords = ["hf_"]
+entropy_min = 3.5
+remediation = "api-key"
+description = "Hugging Face access tokens grant access to models, datasets and spaces."
+
+[[rule]]
+id = "nvidia-api-key"
+name = "NVIDIA API key"
+category = "api-keys"
+severity = "high"
+confidence = 90
+regex = '''\bnvapi-[A-Za-z0-9_\-]{60,70}\b'''
+keywords = ["nvapi-"]
+reveal = 6
+remediation = "api-key"
+description = "NVIDIA NGC / build.nvidia.com API key."
+
+[[rule]]
+id = "groq-api-key"
+name = "Groq API key"
+category = "api-keys"
+severity = "high"
+confidence = 90
+regex = '''\bgsk_[A-Za-z0-9]{48,56}\b'''
+keywords = ["gsk_"]
+remediation = "api-key"
+description = "Groq inference API key."
+
+[[rule]]
+id = "replicate-api-token"
+name = "Replicate API token"
+category = "api-keys"
+severity = "high"
+confidence = 85
+regex = '''\br8_[A-Za-z0-9]{37}\b'''
+keywords = ["r8_"]
+remediation = "api-key"
+description = "Replicate API token."
+
+[[rule]]
+id = "perplexity-api-key"
+name = "Perplexity API key"
+category = "api-keys"
+severity = "high"
+confidence = 85
+regex = '''\bpplx-[A-Za-z0-9]{48}\b'''
+keywords = ["pplx-"]
+reveal = 5
+remediation = "api-key"
+description = "Perplexity API key."
+
+[[rule]]
+id = "xai-api-key"
+name = "xAI API key"
+category = "api-keys"
+severity = "high"
+confidence = 85
+regex = '''\bxai-[A-Za-z0-9]{70,90}\b'''
+keywords = ["xai-"]
+remediation = "api-key"
+description = "xAI (Grok) API key."
+
+[[rule]]
+id = "stripe-secret-key"
+name = "Stripe secret / restricted key"
+category = "api-keys"
+severity = "critical"
+confidence = 95
+regex = '''\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b'''
+keywords = ["sk_live_", "sk_test_", "rk_live_", "rk_test_"]
+reveal = 8
+remediation = "api-key"
+description = "Stripe secret keys can create charges and read customer data (test keys only work in test mode)."
+
+[[rule]]
+id = "slack-token"
+name = "Slack token"
+category = "api-keys"
+severity = "high"
+confidence = 90
+regex = '''\bxox[abposr]-[A-Za-z0-9\-]{10,}\b'''
+keywords = ["xox"]
+reveal = 5
+remediation = "api-key"
+description = "Slack bot / user / app token."
+
+[[rule]]
+id = "slack-webhook"
+name = "Slack incoming webhook"
+category = "api-keys"
+severity = "medium"
+confidence = 90
+regex = '''https://hooks\.slack\.com/(?:services|workflows|triggers)/[A-Za-z0-9+/_\-]{20,}'''
+keywords = ["hooks.slack.com"]
+reveal = 24
+mask = "prefix"
+remediation = "webhook"
+description = "Anyone with this URL can post messages into the Slack channel."
+
+[[rule]]
+id = "discord-webhook"
+name = "Discord webhook"
+category = "api-keys"
+severity = "medium"
+confidence = 90
+regex = '''https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/[0-9]{17,20}/[A-Za-z0-9_\-]{60,70}'''
+keywords = ["/api/webhooks/"]
+reveal = 34
+mask = "prefix"
+remediation = "webhook"
+description = "Anyone with this URL can post into the Discord channel."
+
+[[rule]]
+id = "telegram-bot-token"
+token = true
+name = "Telegram bot token"
+category = "api-keys"
+severity = "high"
+confidence = 75
+regex = '''\b([0-9]{8,10}:AA[A-Za-z0-9_\-]{33})(?:[^A-Za-z0-9_\-]|$)'''
+secret_group = 1
+keywords = [":aa"]
+remediation = "api-key"
+description = "Telegram bot token; grants full control over the bot."
+
+[[rule]]
+id = "sendgrid-api-key"
+token = true
+name = "SendGrid API key"
+category = "api-keys"
+severity = "high"
+confidence = 95
+regex = '''\b(SG\.[A-Za-z0-9_\-]{22}\.[A-Za-z0-9_\-]{43})(?:[^A-Za-z0-9_\-]|$)'''
+secret_group = 1
+keywords = ["sg."]
+reveal = 6
+remediation = "api-key"
+description = "SendGrid key; can send e-mail on behalf of your domain."
+
+[[rule]]
+id = "twilio-api-key"
+name = "Twilio API key SID"
+category = "api-keys"
+severity = "medium"
+confidence = 60
+regex = '''\bSK[0-9a-f]{32}\b'''
+keywords = ["sk"]
+entropy_min = 3.3
+remediation = "api-key"
+description = "Twilio API key SID; the matching secret is often nearby."
+
+[[rule]]
+id = "mailgun-api-key"
+name = "Mailgun API key"
+category = "api-keys"
+severity = "high"
+confidence = 80
+regex = '''\bkey-[0-9a-f]{32}\b'''
+keywords = ["key-"]
+entropy_min = 3.3
+remediation = "api-key"
+description = "Mailgun private API key."
+
+[[rule]]
+id = "shopify-token"
+name = "Shopify access token"
+category = "api-keys"
+severity = "high"
+confidence = 95
+regex = '''\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b'''
+keywords = ["shpat_", "shpca_", "shppa_", "shpss_"]
+reveal = 6
+remediation = "api-key"
+description = "Shopify admin / custom app / private app token."
+
+[[rule]]
+id = "postman-api-key"
+name = "Postman API key"
+category = "api-keys"
+severity = "medium"
+confidence = 90
+regex = '''\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b'''
+keywords = ["pmak-"]
+reveal = 5
+remediation = "api-key"
+description = "Postman API key; gives access to workspaces and collections (which often contain more secrets)."
+
+[[rule]]
+id = "mapbox-secret-token"
+name = "Mapbox secret token"
+category = "api-keys"
+severity = "medium"
+confidence = 85
+regex = '''\bsk\.eyJ[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{20,}'''
+keywords = ["sk.eyj"]
+remediation = "api-key"
+description = "Mapbox secret (sk.) token."
+
+[[rule]]
+id = "atlassian-api-token"
+name = "Atlassian API token"
+category = "api-keys"
+severity = "high"
+confidence = 90
+regex = '''\bATATT3[A-Za-z0-9_\-=]{150,250}'''
+keywords = ["atatt3"]
+reveal = 6
+remediation = "api-key"
+description = "Atlassian (Jira / Confluence) API token."
+
+[[rule]]
+id = "sentry-token"
+name = "Sentry auth token"
+category = "api-keys"
+severity = "medium"
+confidence = 90
+regex = '''\bsntry[su]_[A-Za-z0-9+/=_\-]{40,}'''
+keywords = ["sntrys_", "sntryu_"]
+reveal = 7
+remediation = "api-key"
+description = "Sentry organization / user auth token."
