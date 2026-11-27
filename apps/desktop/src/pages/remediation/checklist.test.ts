@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   CHECKLIST_PREFIX,
   parseChecklist,
+  persistReconciled,
   readChecklist,
   reconcile,
   resetChecklistCache,
@@ -60,5 +61,22 @@ describe("checklist", () => {
     resetChecklistCache();
     expect(readChecklist("fp-1")).toEqual({ key: "rotate", done: ["a0"], total: 3 });
     expect(readChecklist("fp-2")).toBeNull();
+  });
+
+  it("persistReconciled keeps a tick made after the render it was planned in", () => {
+    // Render 1 saw nothing stored and planned to persist {done: []}. Before that effect ran,
+    // the user ticked a step. The effect must reconcile against the stored value, not undo the tick.
+    writeChecklist("fp-race", { key: "rotate", done: ["a0"], total: 3 });
+    persistReconciled("fp-race", "rotate", 2, 1);
+    expect(readChecklist("fp-race")).toEqual({ key: "rotate", done: ["a0"], total: 3 });
+    expect(JSON.parse(localStorage.getItem(`${CHECKLIST_PREFIX}fp-race`) ?? "{}")).toMatchObject({ done: ["a0"] });
+  });
+
+  it("persistReconciled writes the reconciled state when nothing or other advice is stored", () => {
+    persistReconciled("fp-new", "rotate", 2, 1);
+    expect(readChecklist("fp-new")).toEqual({ key: "rotate", done: [], total: 3 });
+    writeChecklist("fp-old", { key: "other", done: ["a0", "a1"], total: 2 });
+    persistReconciled("fp-old", "rotate", 2, 1);
+    expect(readChecklist("fp-old")).toEqual({ key: "rotate", done: [], total: 3 });
   });
 });

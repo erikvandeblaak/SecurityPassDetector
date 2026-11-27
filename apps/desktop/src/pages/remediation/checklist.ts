@@ -82,6 +82,16 @@ export function writeChecklist(fingerprint: string, state: ChecklistState): void
   for (const l of listeners) l();
 }
 
+/**
+ * Store the reconciled checklist for the current advice, based on what is stored at this moment
+ * (not on an earlier render's snapshot), and only when it differs.
+ */
+export function persistReconciled(fingerprint: string, adviceKey: string, adviceSteps: number, alwaysSteps: number): void {
+  const current = readChecklist(fingerprint);
+  const next = reconcile(current, adviceKey, adviceSteps, alwaysSteps);
+  if (!sameChecklist(current, next)) writeChecklist(fingerprint, next);
+}
+
 /** Test helper: forget cached values (localStorage itself is left alone). */
 export function resetChecklistCache(): void {
   cache.clear();

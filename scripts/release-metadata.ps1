@@ -53,9 +53,11 @@ try {
     $notes | Set-Content (Join-Path $OutDir 'RELEASE_NOTES.md') -Encoding utf8NoBOM
 
     # --- Checksums (last, so they cover everything) ----------------------------------------
-    Get-ChildItem $OutDir -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name | ForEach-Object {
+    # LF line endings, so `sha256sum -c SHA256SUMS.txt` also works on Linux/macOS.
+    $sums = Get-ChildItem $OutDir -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name | ForEach-Object {
         "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
-    } | Set-Content (Join-Path $OutDir 'SHA256SUMS.txt') -Encoding ascii
+    }
+    [IO.File]::WriteAllText((Join-Path (Resolve-Path $OutDir) 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"))
 } finally {
     Pop-Location
 }

@@ -44,8 +44,9 @@ data" or `spd purge --yes` remove it. Silent install / uninstall: `setup.exe /S`
 The MSI is built for managed deployments. Tauri's WiX template installs per machine, which requires
 administrator rights; the MSI was built but not install-tested (the NSIS setup is the recommended download).
 
-**Code signing:** builds are unsigned (no certificate available). Windows SmartScreen may warn; verify the
-SHA-256 checksums.
+**Code signing:** local builds are unsigned. Signed releases come from `.github/workflows/release.yml` through
+SignPath (see `CODE_SIGNING_POLICY.md`; pending approval, release 0.1.0 is unsigned). Windows SmartScreen may
+warn about unsigned files; verify the SHA-256 checksums.
 
 ## Linux Mint
 

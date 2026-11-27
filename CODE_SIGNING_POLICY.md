@@ -18,7 +18,8 @@ Only files built from this repository by the GitHub Actions workflow
 | `SecurityPassDetector_<version>_x64_en-US.msi` | MSI installer |
 
 Upstream components that are bundled unchanged (such as the NSIS and WiX helper libraries added by the
-Tauri bundler) are not signed with this certificate. Linux packages are not code-signed.
+Tauri bundler) are not signed with this certificate. The same goes for `uninstall.exe`, which NSIS generates
+inside the signed setup program and writes to the install folder. Linux packages are not code-signed.
 
 Every signing request is checked by SignPath against the GitHub build that produced it (origin
 verification) and must be approved manually for each release. The SignPath artifact configurations are kept
@@ -29,8 +30,8 @@ the canary self-audit (`spd selftest`).
 
 | Role | Member |
 |---|---|
-| Committer and reviewer | [Erik van de Blaak](https://github.com/erikvandeblaak) |
-| Approver (signing requests) | [Erik van de Blaak](https://github.com/erikvandeblaak) |
+| Committers and reviewers | [Erik van de Blaak](https://github.com/erikvandeblaak) |
+| Approvers (signing requests) | [Erik van de Blaak](https://github.com/erikvandeblaak) |
 
 Contributions from people outside the team arrive as pull requests and are reviewed before merge.
 Every team member must use multi-factor authentication for GitHub and SignPath.
@@ -40,8 +41,12 @@ Every team member must use multi-factor authentication for GitHub and SignPath.
 This program will not transfer any information to other networked systems unless specifically
 requested by the user or the person installing or operating it.
 
-SecurityPassDetector contains no network code at all: no account, no cloud, no telemetry, no update checks
-and no online validation of credentials. See [PRIVACY.md](PRIVACY.md).
+The SecurityPassDetector program contains no network code at all: no account, no cloud, no telemetry, no update
+checks and no online validation of credentials. See [PRIVACY.md](PRIVACY.md).
+
+Installer: if the Microsoft Edge WebView2 runtime is missing (it is part of Windows 11), the setup.exe and
+the MSI download Microsoft's WebView2 bootstrapper from `go.microsoft.com` and run it, which installs the
+runtime from Microsoft; the installer sends no data about the user or the machine.
 
 ## Verifying a download
 

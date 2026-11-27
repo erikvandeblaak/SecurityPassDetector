@@ -25,7 +25,7 @@ import { dateTime, locationRef, num, relative, shortPath } from "../lib/format";
 import type { AgentId, Finding, FindingDetail, RemediationStatus } from "../lib/types";
 import { categoryLabel } from "../pages/findings/labels";
 import { StatusSelect } from "../pages/findings/StatusSelect";
-import { reconcile, sameChecklist, stepId, toggleStep, useChecklist, writeChecklist } from "../pages/remediation/checklist";
+import { persistReconciled, reconcile, stepId, toggleStep, useChecklist, writeChecklist } from "../pages/remediation/checklist";
 import { useAppStore } from "../store/app";
 import { Badge, Button, Drawer, Input, Masked, Notice, RiskScore, SEV_VAR, SeverityBadge, Skeleton, StatusBadge, cx } from "./ui";
 
@@ -138,8 +138,10 @@ function Checklist({ fingerprint, adviceKey, steps, always }: { fingerprint: str
   const state = useMemo(() => reconcile(stored, adviceKey, steps.length, always.length), [stored, adviceKey, steps.length, always.length]);
   useEffect(() => {
     // Persist the reconciled state so the Remediation Center can show progress (step ids only).
-    if (!sameChecklist(stored, state)) writeChecklist(fingerprint, state);
-  }, [stored, state, fingerprint]);
+    // Reconciles against the value stored *now*: a tick made before this effect ran must not be
+    // overwritten by the state of the earlier render.
+    persistReconciled(fingerprint, adviceKey, steps.length, always.length);
+  }, [stored, fingerprint, adviceKey, steps.length, always.length]);
 
   const item = (text: string, id: string) => {
     const on = state.done.includes(id);

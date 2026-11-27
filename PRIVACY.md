@@ -20,7 +20,9 @@ It never stores conversation text. File paths and project names can themselves b
 keep that in mind when you share exports.
 
 **What it sends.** Nothing. There is no network code, telemetry or crash reporting. Notifications
-contain a generic sentence only.
+contain a generic sentence only. The only network access during installation: if the Microsoft Edge
+WebView2 runtime is missing (it is part of Windows 11), the setup.exe and the MSI download Microsoft's
+WebView2 bootstrapper from `go.microsoft.com` to install it; the installer sends no data about you.
 
 **Deleting data.** `spd purge --yes` or Settings → "Delete all data" removes all stored metadata.
 Secure deletion cannot be guaranteed on SSDs, in backups or in OS caches.

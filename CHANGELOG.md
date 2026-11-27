@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Desktop**: a checklist tick made right after opening a finding could be overwritten by the state of the
+  first render (the drawer persisted a stale snapshot). The drawer now reconciles against the stored value at
+  the time it saves (`persistReconciled`); regression tests added, and the drawer test no longer flakes.
+- **Build**: Linux clippy with Rust 1.100 (`needless_bool` in `is_link_like`); `SHA256SUMS.txt` is written with
+  LF line endings so `sha256sum -c` works on Linux and macOS.
+- **Docs**: code signing policy names the SignPath roles as in the terms, states that `uninstall.exe` is not
+  signed and that the installer downloads Microsoft's WebView2 bootstrapper when the runtime is missing (also in
+  `PRIVACY.md`); README links the "Code signing policy"; build guide describes signed releases.
+
 ## 0.1.0 — 2026-11-27
 
 First version.

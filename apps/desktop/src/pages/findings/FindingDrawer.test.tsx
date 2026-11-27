@@ -99,8 +99,10 @@ describe("FindingDrawer", () => {
     const step = await screen.findByRole("checkbox", { name: "Revoke it at the provider" });
     expect(screen.getByText("0 of 3 steps")).toBeInTheDocument();
     fireEvent.click(step);
-    expect(screen.getByText("1 of 3 steps")).toBeInTheDocument();
-    expect(step).toBeChecked();
+    // The store subscription is set up in an effect; a click before that is stored at once and shown
+    // as soon as React subscribes, so wait for the view instead of asserting synchronously.
+    expect(await screen.findByText("1 of 3 steps")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Revoke it at the provider" })).toBeChecked();
     expect(localStorage.getItem(`${CHECKLIST_PREFIX}fp-drawer`)).toBe('{"key":"rotate","done":["a0"],"total":3}');
     fireEvent.click(screen.getByRole("checkbox", { name: "Check the access logs" }));
     expect(JSON.parse(localStorage.getItem(`${CHECKLIST_PREFIX}fp-drawer`) ?? "{}")).toMatchObject({ done: ["a0", "w0"] });

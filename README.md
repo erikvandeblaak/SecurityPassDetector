@@ -52,7 +52,7 @@ prove that a credential is still valid. **Deleting a transcript does not revoke 
 Windows installer, MSI and CLI: **[latest release](https://github.com/erikvandeblaak/SecurityPassDetector/releases/latest)**
 (verify with `SHA256SUMS.txt`). Code signing is being set up with free code signing provided by
 [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org);
-release 0.1.0 is unsigned. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+release 0.1.0 is unsigned. See the [Code signing policy](CODE_SIGNING_POLICY.md).
 
 ## Quick start
 
