@@ -19,6 +19,7 @@ pub mod jsonscan;
 pub mod mask;
 pub mod model;
 pub mod paths;
+pub mod quality;
 pub mod redact;
 pub mod remediation;
 pub mod report;

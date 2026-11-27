@@ -293,9 +293,9 @@ fn find_file(dir: &Path, ext: &str) -> PathBuf {
                     f.extension().is_some_and(|x| x == ext)
                         && f.metadata().map(|m| m.len() > 1000).unwrap_or(false)
                 })
-            {
-                return x;
-            }
+        {
+            return x;
+        }
     }
     panic!("no .{ext} file in {}", dir.display());
 }

@@ -95,7 +95,11 @@ enum Cmd {
         dir: PathBuf,
     },
     /// Self-audit: scan synthetic canary data and verify no canary leaks into DB, reports or output.
-    Selftest,
+    Selftest {
+        /// Also measure detection quality (precision / recall) on the labelled synthetic corpus.
+        #[arg(long)]
+        quality: bool,
+    },
     /// Delete all stored metadata (findings, scan history, statuses, exceptions).
     Purge {
         /// Confirm deletion.
@@ -424,7 +428,24 @@ fn run(cli: &Cli, out: &Out) -> Result<u8> {
             }
             Ok(exit::OK)
         }
-        Cmd::Selftest => selftest::run(out),
+        Cmd::Selftest { quality } => {
+            let code = selftest::run(out)?;
+            if *quality {
+                let det = Detector::new(load_rules(&[])?, &DetectOptions::default());
+                let r = spd_core::quality::evaluate(&det);
+                if out.json {
+                    out.print_json(&r);
+                } else {
+                    println!();
+                    println!(
+                        "Detection quality on the synthetic labelled corpus (not a general accuracy claim):"
+                    );
+                    println!();
+                    print!("{}", spd_core::quality::to_markdown(&r));
+                }
+            }
+            Ok(code)
+        }
         Cmd::Purge { yes } => {
             if !yes {
                 bail!(
