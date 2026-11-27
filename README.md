@@ -75,6 +75,9 @@ See the [user guide](docs/USER_GUIDE.md) and the [CLI reference](docs/CLI_REFERE
   accuracy claim ([testing](docs/TESTING.md)).
 - 249 automated tests (Rust unit, property and end-to-end; frontend), `cargo deny` and a canary self-audit in CI.
 
+**Code signing:** release 0.1.0 is unsigned; signing through the SignPath Foundation is being arranged.
+See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) (what is signed, roles, privacy policy).
+
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Threat model](docs/THREAT_MODEL.md) ·

@@ -42,7 +42,7 @@ evidence.
 
 ## Next actions
 
-1. Code signing (SignPath Foundation or a certificate) so SmartScreen does not warn.
+1. Code signing: pipeline ready (`.github/workflows/release.yml`, `scripts/release-windows.ps1`, `packaging/signpath/`, CODE_SIGNING_POLICY.md; verified locally unsigned); waiting for SignPath Foundation approval and configuration.
 2. Automated test for the live monitor (write to a temp agent dir, expect a `monitor://scan` event).
 3. Localize risk-factor labels (structured keys instead of English strings).
 4. Linux CI run and a Linux Mint validation.
