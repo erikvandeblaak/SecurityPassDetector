@@ -55,8 +55,16 @@ impl AppState {
         if self.demo.load(Ordering::Relaxed) {
             let home = self.data_dir().join("home");
             vec![
-                AgentRoot { agent: Agent::ClaudeCode, path: home.join("claude"), origin: "demo".into() },
-                AgentRoot { agent: Agent::Codex, path: home.join("codex"), origin: "demo".into() },
+                AgentRoot {
+                    agent: Agent::ClaudeCode,
+                    path: home.join("claude"),
+                    origin: "demo".into(),
+                },
+                AgentRoot {
+                    agent: Agent::Codex,
+                    path: home.join("codex"),
+                    origin: "demo".into(),
+                },
             ]
         } else {
             sources::agent_roots()
@@ -68,7 +76,10 @@ fn rules() -> CmdResult<Arc<RuleSet>> {
     let files = paths::user_rule_files();
     let refs: Vec<&Path> = files.iter().map(PathBuf::as_path).collect();
     RuleSet::load(&refs).map(Arc::new).map_err(|e| {
-        e.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("\n")
+        e.iter()
+            .map(|x| x.to_string())
+            .collect::<Vec<_>>()
+            .join("\n")
     })
 }
 
@@ -96,7 +107,10 @@ async fn app_info(state: State<'_, AppState>) -> CmdResult<AppInfo> {
         platform: std::env::consts::OS,
         developer: "Erik van de Blaak",
         website: "https://www.vandeblaak.com",
-        user_rule_files: paths::user_rule_files().iter().map(|p| p.display().to_string()).collect(),
+        user_rule_files: paths::user_rule_files()
+            .iter()
+            .map(|p| p.display().to_string())
+            .collect(),
     })
 }
 
@@ -196,19 +210,31 @@ fn build_request(state: &AppState, o: &ScanOptions, store: &Store) -> CmdResult<
         include_optional: o.include_optional,
         custom_paths,
         allow_other_profiles: false,
-        project: o.project.clone().filter(|p| !p.trim().is_empty()).map(|p| p.chars().take(256).collect()),
+        project: o
+            .project
+            .clone()
+            .filter(|p| !p.trim().is_empty())
+            .map(|p| p.chars().take(256).collect()),
         categories: o.categories.clone(),
         disabled_rules: Vec::new(),
         min_severity: None,
         threads: o.threads.min(32),
         limits: Limits::default(),
         roots: Some(state.roots()),
-        known_files: if mode == ScanMode::Quick { Some(store.file_states().map_err(err)?) } else { None },
+        known_files: if mode == ScanMode::Quick {
+            Some(store.file_states().map_err(err)?)
+        } else {
+            None
+        },
     })
 }
 
 /// Run a scan (and persist it). Used by the UI and by the live monitor.
-pub(crate) fn run_scan_blocking(app: &AppHandle, opts: &ScanOptions, notify_new: bool) -> CmdResult<ScanFinished> {
+pub(crate) fn run_scan_blocking(
+    app: &AppHandle,
+    opts: &ScanOptions,
+    notify_new: bool,
+) -> CmdResult<ScanFinished> {
     let state = app.state::<AppState>();
     if state.scanning.swap(true, Ordering::SeqCst) {
         return Err("a scan is already running".into());
@@ -217,8 +243,13 @@ pub(crate) fn run_scan_blocking(app: &AppHandle, opts: &ScanOptions, notify_new:
         state.cancel.store(false, Ordering::SeqCst);
         let mut store = state.store()?;
         let statuses = store.statuses().map_err(err)?;
-        let before: std::collections::HashSet<String> =
-            store.snapshot().map_err(err)?.findings.into_iter().map(|f| f.fingerprint).collect();
+        let before: std::collections::HashSet<String> = store
+            .snapshot()
+            .map_err(err)?
+            .findings
+            .into_iter()
+            .map(|f| f.fingerprint)
+            .collect();
         let req = build_request(&state, opts, &store)?;
         let key = state.key()?;
         let handle = app.clone();
@@ -264,11 +295,20 @@ fn notify(app: &AppHandle, n: usize) {
     } else {
         format!("SecurityPassDetector detected {n} new high-risk findings.")
     };
-    let _ = app.notification().builder().title("SecurityPassDetector").body(body).show();
+    let _ = app
+        .notification()
+        .builder()
+        .title("SecurityPassDetector")
+        .body(body)
+        .show();
 }
 
 #[tauri::command]
-async fn start_scan(app: AppHandle, state: State<'_, AppState>, options: ScanOptions) -> CmdResult<()> {
+async fn start_scan(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    options: ScanOptions,
+) -> CmdResult<()> {
     if state.scanning.load(Ordering::Relaxed) {
         return Err("a scan is already running".into());
     }
@@ -340,7 +380,11 @@ async fn finding_detail(state: State<'_, AppState>, id: String) -> CmdResult<Fin
         .find(|f| f.id == id || f.fingerprint == id)
         .cloned()
         .ok_or("finding not found")?;
-    let mut occ: Vec<Finding> = snap.findings.into_iter().filter(|f| f.fingerprint == sel.fingerprint).collect();
+    let mut occ: Vec<Finding> = snap
+        .findings
+        .into_iter()
+        .filter(|f| f.fingerprint == sel.fingerprint)
+        .collect();
     occ.sort_by_key(|f| f.id != sel.id);
     let rs = rules()?;
     let seen = store.seen_by_fingerprint().map_err(err)?;
@@ -350,7 +394,11 @@ async fn finding_detail(state: State<'_, AppState>, id: String) -> CmdResult<Fin
         advice: remediation::advice(&sel.remediation),
         always_en: remediation::ALWAYS_EN,
         always_nl: remediation::ALWAYS_NL,
-        status: store.status_entries().map_err(err)?.into_iter().find(|e| e.fingerprint == sel.fingerprint),
+        status: store
+            .status_entries()
+            .map_err(err)?
+            .into_iter()
+            .find(|e| e.fingerprint == sel.fingerprint),
         first_seen: s.map(|x| x.0.clone()),
         last_seen: s.map(|x| x.1.clone()),
         occurrences: occ,
@@ -362,7 +410,12 @@ fn valid_fp(fp: &str) -> bool {
 }
 
 #[tauri::command]
-async fn set_status(state: State<'_, AppState>, fingerprints: Vec<String>, status: String, note: String) -> CmdResult<usize> {
+async fn set_status(
+    state: State<'_, AppState>,
+    fingerprints: Vec<String>,
+    status: String,
+    note: String,
+) -> CmdResult<usize> {
     let st = RemediationStatus::parse(&status).ok_or("unknown status")?;
     if fingerprints.len() > 10_000 || fingerprints.iter().any(|f| !valid_fp(f)) {
         return Err("invalid fingerprint".into());
@@ -380,15 +433,31 @@ async fn exceptions(state: State<'_, AppState>) -> CmdResult<Vec<Exception>> {
 }
 
 #[tauri::command]
-async fn add_exception(state: State<'_, AppState>, kind: String, value: String, reason: String, expires_at: Option<String>) -> CmdResult<i64> {
+async fn add_exception(
+    state: State<'_, AppState>,
+    kind: String,
+    value: String,
+    reason: String,
+    expires_at: Option<String>,
+) -> CmdResult<i64> {
     match kind.as_str() {
         "fingerprint" if valid_fp(&value) => {}
-        "rule" if value.len() <= 64 && value.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') => {}
+        "rule"
+            if value.len() <= 64
+                && value
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') => {}
         "path" if !value.trim().is_empty() && value.len() <= 1024 => {}
         _ => return Err("invalid exception".into()),
     }
-    let expires = expires_at.filter(|e| spd_core::time::sanitize_iso(&format!("{e}T00:00:00Z")).is_some() || spd_core::time::sanitize_iso(e).is_some());
-    state.store()?.add_exception(&kind, &value, &reason, expires.as_deref()).map_err(err)
+    let expires = expires_at.filter(|e| {
+        spd_core::time::sanitize_iso(&format!("{e}T00:00:00Z")).is_some()
+            || spd_core::time::sanitize_iso(e).is_some()
+    });
+    state
+        .store()?
+        .add_exception(&kind, &value, &reason, expires.as_deref())
+        .map_err(err)
 }
 
 #[tauri::command]
@@ -413,11 +482,19 @@ async fn list_rules() -> CmdResult<RulesDto> {
     let (rules, error) = match rules() {
         Ok(r) => (r.rules().iter().map(|r| r.info()).collect(), None),
         Err(e) => (
-            RuleSet::builtin().map(|r| r.rules().iter().map(|r| r.info()).collect()).unwrap_or_default(),
+            RuleSet::builtin()
+                .map(|r| r.rules().iter().map(|r| r.info()).collect())
+                .unwrap_or_default(),
             Some(e),
         ),
     };
-    Ok(RulesDto { rules, version: RULES_VERSION, custom_path: custom_path.display().to_string(), custom_text, error })
+    Ok(RulesDto {
+        rules,
+        version: RULES_VERSION,
+        custom_path: custom_path.display().to_string(),
+        custom_text,
+        error,
+    })
 }
 
 #[derive(Serialize)]
@@ -431,15 +508,25 @@ fn validate_text(text: &str) -> ValidationResult {
     let (rs, errs) = spd_core::rules::parse_rule_file(text, "custom.toml");
     let mut errors: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
     if errors.is_empty() {
-        let mut all: Vec<_> = RuleSet::builtin().map(|b| b.rules().to_vec()).unwrap_or_default();
+        let mut all: Vec<_> = RuleSet::builtin()
+            .map(|b| b.rules().to_vec())
+            .unwrap_or_default();
         let n = rs.len();
         all.extend(rs);
         if let Err(e) = RuleSet::from_rules(all) {
             errors.extend(e.iter().map(|x| x.to_string()));
         }
-        return ValidationResult { valid: errors.is_empty(), rules: n, errors };
+        return ValidationResult {
+            valid: errors.is_empty(),
+            rules: n,
+            errors,
+        };
     }
-    ValidationResult { valid: false, rules: 0, errors }
+    ValidationResult {
+        valid: false,
+        rules: 0,
+        errors,
+    }
 }
 
 #[tauri::command]
@@ -466,7 +553,11 @@ async fn save_custom_rules(text: String) -> CmdResult<ValidationResult> {
 
 /// Export the current findings. `path` comes from the native save dialog.
 #[tauri::command]
-async fn export_report(state: State<'_, AppState>, format: String, path: String) -> CmdResult<String> {
+async fn export_report(
+    state: State<'_, AppState>,
+    format: String,
+    path: String,
+) -> CmdResult<String> {
     let fmt = Format::parse(&format).ok_or("unknown format")?;
     let p = PathBuf::from(&path);
     if !p.is_absolute() || p.parent().is_none_or(|d| !d.is_dir()) {
@@ -478,17 +569,39 @@ async fn export_report(state: State<'_, AppState>, format: String, path: String)
     let rep = scan::ScanReport {
         tool: "SecurityPassDetector".into(),
         version: env!("CARGO_PKG_VERSION").into(),
-        rules_version: lr.as_ref().map(|r| r.rules_version.clone()).unwrap_or_else(|| RULES_VERSION.into()),
+        rules_version: lr
+            .as_ref()
+            .map(|r| r.rules_version.clone())
+            .unwrap_or_else(|| RULES_VERSION.into()),
         rules_enabled: rules().map(|r| r.len()).unwrap_or(0),
-        mode: lr.as_ref().and_then(|r| parse_mode(&r.mode).ok()).unwrap_or_default(),
-        started_at: lr.as_ref().map(|r| r.started_at.clone()).unwrap_or_default(),
-        finished_at: lr.as_ref().map(|r| r.finished_at.clone()).unwrap_or_else(spd_core::time::now_iso),
+        mode: lr
+            .as_ref()
+            .and_then(|r| parse_mode(&r.mode).ok())
+            .unwrap_or_default(),
+        started_at: lr
+            .as_ref()
+            .map(|r| r.started_at.clone())
+            .unwrap_or_default(),
+        finished_at: lr
+            .as_ref()
+            .map(|r| r.finished_at.clone())
+            .unwrap_or_else(spd_core::time::now_iso),
         duration_ms: lr.as_ref().map(|r| r.duration_ms).unwrap_or(0),
         cancelled: false,
-        roots: state.roots().iter().map(|r| r.path.display().to_string()).collect(),
+        roots: state
+            .roots()
+            .iter()
+            .map(|r| r.path.display().to_string())
+            .collect(),
         areas: Vec::new(),
-        files_planned: lr.as_ref().map(|r| r.files_scanned + r.files_unchanged).unwrap_or(0),
-        files_scanned: lr.as_ref().map(|r| r.files_scanned + r.files_unchanged).unwrap_or(0),
+        files_planned: lr
+            .as_ref()
+            .map(|r| r.files_scanned + r.files_unchanged)
+            .unwrap_or(0),
+        files_scanned: lr
+            .as_ref()
+            .map(|r| r.files_scanned + r.files_unchanged)
+            .unwrap_or(0),
         files_unchanged: lr.as_ref().map(|r| r.files_unchanged).unwrap_or(0),
         bytes_scanned: lr.as_ref().map(|r| r.bytes).unwrap_or(0),
         records: 0,
@@ -517,7 +630,11 @@ async fn redact_copy(source: String, output: String) -> CmdResult<redact::Redact
 /// Location of a stored finding (only paths known from scans can be opened).
 fn finding_location(state: &AppState, id: &str) -> CmdResult<Location> {
     let snap = state.store()?.snapshot().map_err(err)?;
-    let f = snap.findings.into_iter().find(|f| f.id == id).ok_or("finding not found")?;
+    let f = snap
+        .findings
+        .into_iter()
+        .find(|f| f.id == id)
+        .ok_or("finding not found")?;
     if !Path::new(&f.location.path).is_file() {
         return Err("the file no longer exists".into());
     }
@@ -527,7 +644,12 @@ fn finding_location(state: &AppState, id: &str) -> CmdResult<Location> {
 fn vscode_exe() -> Option<PathBuf> {
     let mut c = Vec::new();
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
-        c.push(PathBuf::from(l).join("Programs").join("Microsoft VS Code").join("Code.exe"));
+        c.push(
+            PathBuf::from(l)
+                .join("Programs")
+                .join("Microsoft VS Code")
+                .join("Code.exe"),
+        );
     }
     if let Some(p) = std::env::var_os("ProgramFiles") {
         c.push(PathBuf::from(p).join("Microsoft VS Code").join("Code.exe"));
@@ -535,7 +657,9 @@ fn vscode_exe() -> Option<PathBuf> {
     c.push(PathBuf::from("/usr/bin/code"));
     c.push(PathBuf::from("/usr/share/code/bin/code"));
     c.push(PathBuf::from("/snap/bin/code"));
-    c.push(PathBuf::from("/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"));
+    c.push(PathBuf::from(
+        "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+    ));
     c.into_iter().find(|p| p.is_file())
 }
 
@@ -568,9 +692,19 @@ async fn reveal_in_folder(state: State<'_, AppState>, id: String) -> CmdResult<(
     }
     #[cfg(not(windows))]
     {
-        let dir = Path::new(&loc.path).parent().ok_or("no folder")?.to_path_buf();
-        let opener = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
-        std::process::Command::new(opener).arg(dir).spawn().map_err(err)?;
+        let dir = Path::new(&loc.path)
+            .parent()
+            .ok_or("no folder")?
+            .to_path_buf();
+        let opener = if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        };
+        std::process::Command::new(opener)
+            .arg(dir)
+            .spawn()
+            .map_err(err)?;
     }
     Ok(())
 }
@@ -604,7 +738,9 @@ async fn diagnostics(state: State<'_, AppState>) -> CmdResult<Diagnostics> {
         rule_error: r.err(),
         runs: store.runs(100).map_err(err)?,
         issues: store.snapshot().map_err(err)?.issues,
-        threads: std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1),
+        threads: std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1),
         os: std::env::consts::OS,
         arch: std::env::consts::ARCH,
         monitor_running: state.monitor.lock().map(|m| m.is_some()).unwrap_or(false),
@@ -630,7 +766,9 @@ async fn set_setting(state: State<'_, AppState>, key: String, value: String) -> 
         return Err("invalid setting".into());
     }
     if key == "closeToTray" {
-        state.close_to_tray.store(value == "true", Ordering::Relaxed);
+        state
+            .close_to_tray
+            .store(value == "true", Ordering::Relaxed);
     }
     state.store()?.set_setting(&key, &value).map_err(err)
 }
@@ -647,14 +785,30 @@ struct MonitorStatus {
 }
 
 #[tauri::command]
-async fn monitor_start(app: AppHandle, state: State<'_, AppState>, debounce_ms: Option<u64>) -> CmdResult<MonitorStatus> {
+async fn monitor_start(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    debounce_ms: Option<u64>,
+) -> CmdResult<MonitorStatus> {
     let mut guard = state.monitor.lock().map_err(err)?;
     if guard.is_none() {
-        let dirs: Vec<PathBuf> = state.roots().into_iter().map(|r| r.path).filter(|p| p.is_dir()).collect();
+        let dirs: Vec<PathBuf> = state
+            .roots()
+            .into_iter()
+            .map(|r| r.path)
+            .filter(|p| p.is_dir())
+            .collect();
         if dirs.is_empty() {
             return Err("no AI agent data directories found to watch".into());
         }
-        *guard = Some(monitor::Monitor::start(app.clone(), dirs, debounce_ms.unwrap_or(3000).clamp(500, 60_000)).map_err(err)?);
+        *guard = Some(
+            monitor::Monitor::start(
+                app.clone(),
+                dirs,
+                debounce_ms.unwrap_or(3000).clamp(500, 60_000),
+            )
+            .map_err(err)?,
+        );
     }
     Ok(status_of(guard.as_ref()))
 }
@@ -679,14 +833,25 @@ fn status_of(m: Option<&monitor::Monitor>) -> MonitorStatus {
             let s = m.stats();
             MonitorStatus {
                 running: true,
-                watched: m.watched().iter().map(|p| p.display().to_string()).collect(),
+                watched: m
+                    .watched()
+                    .iter()
+                    .map(|p| p.display().to_string())
+                    .collect(),
                 events: s.events,
                 scans: s.scans,
                 last_scan: s.last_scan,
                 last_error: s.last_error,
             }
         }
-        None => MonitorStatus { running: false, watched: vec![], events: 0, scans: 0, last_scan: None, last_error: None },
+        None => MonitorStatus {
+            running: false,
+            watched: vec![],
+            events: 0,
+            scans: 0,
+            last_scan: None,
+            last_error: None,
+        },
     }
 }
 
@@ -705,7 +870,16 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
             "quick" => {
                 let a = app.clone();
                 std::thread::spawn(move || {
-                    let opts = ScanOptions { mode: "quick".into(), agents: vec![], areas: vec![], include_optional: false, project: None, categories: vec![], custom_paths: vec![], threads: 0 };
+                    let opts = ScanOptions {
+                        mode: "quick".into(),
+                        agents: vec![],
+                        areas: vec![],
+                        include_optional: false,
+                        project: None,
+                        categories: vec![],
+                        custom_paths: vec![],
+                        threads: 0,
+                    };
                     let _ = run_scan_blocking(&a, &opts, true);
                 });
             }
@@ -799,8 +973,12 @@ mod tests {
     fn custom_rule_validation() {
         let ok = "[[rule]]\nid='acme-codename'\nname='Codename'\ncategory='confidential'\nseverity='medium'\nregex='(?i)project-phoenix'\n";
         assert!(validate_text(ok).valid);
-        let dup = "[[rule]]\nid='github-token'\nname='x'\ncategory='x'\nseverity='low'\nregex='a'\n";
-        assert!(!validate_text(dup).valid, "duplicate of built-in id must be rejected");
+        let dup =
+            "[[rule]]\nid='github-token'\nname='x'\ncategory='x'\nseverity='low'\nregex='a'\n";
+        assert!(
+            !validate_text(dup).valid,
+            "duplicate of built-in id must be rejected"
+        );
         assert!(!validate_text("[[rule]]\nid='x'").valid);
     }
 

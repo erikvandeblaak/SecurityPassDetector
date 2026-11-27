@@ -1,0 +1,203 @@
+/* Onboarding visuals. Colors come from the design tokens (theme-aware); motion is slow, ambient
+   and disabled under prefers-reduced-motion (global rule in styles.css plus the block below). */
+
+.ob-root {
+  position: relative;
+  isolation: isolate;
+  background: var(--spd-bg);
+}
+
+/* Ambient backdrop: two soft light sources and a faint grid that fades out towards the edges. */
+.ob-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ob-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(42% 38% at 22% 18%, color-mix(in srgb, var(--spd-accent) 20%, transparent), transparent 70%),
+    radial-gradient(36% 34% at 86% 12%, color-mix(in srgb, var(--spd-sky) 13%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 70% 96%, color-mix(in srgb, var(--spd-accent) 9%, transparent), transparent 70%);
+  animation: ob-drift 26s ease-in-out infinite alternate;
+}
+.ob-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--spd-line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--spd-line) 55%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 20%, transparent 78%);
+  opacity: 0.55;
+}
+
+@keyframes ob-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+
+/* Step content enters from the direction of travel. */
+.ob-step {
+  animation: ob-enter 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ob-step[data-dir="back"] {
+  animation-name: ob-enter-back;
+}
+@keyframes ob-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ob-enter-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Children of a staggered group fade up one after another. */
+.ob-stagger > * {
+  animation: ob-rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ob-stagger > *:nth-child(1) {
+  animation-delay: 60ms;
+}
+.ob-stagger > *:nth-child(2) {
+  animation-delay: 120ms;
+}
+.ob-stagger > *:nth-child(3) {
+  animation-delay: 180ms;
+}
+.ob-stagger > *:nth-child(4) {
+  animation-delay: 240ms;
+}
+.ob-stagger > *:nth-child(5) {
+  animation-delay: 300ms;
+}
+.ob-stagger > *:nth-child(6) {
+  animation-delay: 360ms;
+}
+@keyframes ob-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero emblem: the logo inside concentric rings with a slow radar sweep. */
+.ob-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 232px;
+  height: 232px;
+  flex: none;
+}
+.ob-emblem-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--spd-accent) 30%, transparent);
+}
+.ob-emblem-ring:nth-child(1) {
+  inset: 0;
+  opacity: 0.35;
+}
+.ob-emblem-ring:nth-child(2) {
+  inset: 26px;
+  opacity: 0.55;
+}
+.ob-emblem-ring:nth-child(3) {
+  inset: 52px;
+  opacity: 0.8;
+  background: radial-gradient(circle, color-mix(in srgb, var(--spd-accent) 14%, transparent), transparent 70%);
+}
+.ob-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 300deg, color-mix(in srgb, var(--spd-accent) 34%, transparent) 358deg, transparent 360deg);
+  mask-image: radial-gradient(circle, transparent 0, transparent 50px, #000 52px);
+  -webkit-mask-image: radial-gradient(circle, transparent 0, transparent 50px, #000 52px);
+  animation: ob-spin 7s linear infinite;
+}
+.ob-emblem[data-active="false"] .ob-sweep {
+  animation-play-state: paused;
+  opacity: 0;
+}
+@keyframes ob-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Progress ring (scan + posture). The arc length is driven by --ob-value (0..1). */
+.ob-ring-track {
+  stroke: var(--spd-surface-3);
+}
+.ob-ring-arc {
+  stroke-dasharray: var(--ob-len);
+  stroke-dashoffset: calc(var(--ob-len) * (1 - var(--ob-value, 0)));
+  transition: stroke-dashoffset 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+.ob-ring-indeterminate {
+  stroke-dasharray: calc(var(--ob-len) * 0.22) var(--ob-len);
+  transform-origin: 50% 50%;
+  animation: ob-spin 1.5s linear infinite;
+}
+
+/* Thin vertical scan line over the live statistics while a scan runs. */
+.ob-scanline {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--spd-accent) 12%, transparent), transparent);
+  animation: spd-scan 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ob-panel {
+  background: color-mix(in srgb, var(--spd-surface) 88%, transparent);
+  border: 1px solid var(--spd-line);
+  border-radius: 16px;
+  box-shadow: var(--spd-shadow);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-backdrop::before,
+  .ob-sweep,
+  .ob-scanline {
+    animation: none;
+  }
+  .ob-ring-indeterminate {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.5;
+  }
+}

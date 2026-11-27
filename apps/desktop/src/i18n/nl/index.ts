@@ -22,7 +22,7 @@ export const nl: typeof EnDict = {
   sources,
   projects,
   live,
-  exposure,
+  exposureMap: exposure,
   privacy,
   rules,
   remediation,

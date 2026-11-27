@@ -21,7 +21,7 @@ export const en = {
   sources,
   projects,
   live,
-  exposure,
+  exposureMap: exposure,
   privacy,
   rules,
   remediation,

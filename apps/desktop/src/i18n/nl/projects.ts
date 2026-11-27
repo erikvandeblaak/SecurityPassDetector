@@ -1,5 +1,41 @@
 import type { projects as en } from "../en/projects";
 
 export const projects: typeof en = {
-  title: "Projecten & sessies",
+  title: "Projecten",
+  subtitle: "Uit welke werkmappen je bevindingen komen.",
+  sessionsTitle: "Sessies",
+  sessionsSubtitle: "Welke AI-sessies bevindingen bevatten.",
+  confidentialNote:
+    "Paden, projectnamen en sessie-ID's kunnen zelf vertrouwelijk zijn (klantnamen, interne systemen). Houd daar rekening mee voordat je een schermafbeelding of export van deze pagina deelt.",
+  tabs: {
+    label: "Weergave",
+    projects: "Projecten",
+    sessions: "Sessies",
+  },
+  col: {
+    project: "Project",
+    agents: "AI-agents",
+    agent: "AI-agent",
+    findings: "Bevindingen",
+    unique: "Unieke geheimen",
+    highest: "Hoogste ernst",
+    lastSeen: "Laatst gezien",
+    session: "Sessie-ID",
+    highestRisk: "Hoogste risico",
+    first: "Eerste record",
+    last: "Laatste record",
+  },
+  noProject: "Geen project vastgelegd",
+  searchProjects: "Filter op projectpad…",
+  searchSessions: "Filter op sessie-ID of project…",
+  count: "{shown} van {total}",
+  rowHint: "Kies een rij om de bevindingen te openen",
+  showMore: "Meer tonen (nog {n})",
+  openProject: "Bevindingen tonen voor project {name}",
+  openSession: "Bevindingen tonen voor sessie {id}",
+  emptyTitle: "Nog niets te tonen",
+  emptyProjects: "Nog geen bevindingen met een project. Voer eerst een scan uit.",
+  emptySessions: "Nog geen bevindingen met een sessie-ID. Voer eerst een scan uit.",
+  noMatchTitle: "Geen resultaten",
+  noMatchBody: "Niets komt overeen met deze filtertekst.",
 };

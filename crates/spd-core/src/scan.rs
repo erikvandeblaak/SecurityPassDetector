@@ -142,11 +142,12 @@ fn selected_areas(req: &ScanRequest) -> Vec<&'static sources::Area> {
         .iter()
         .filter(|a| req.agents.is_empty() || req.agents.contains(&a.agent))
         .filter(|a| {
-            if !req.areas.is_empty() {
-                return req.areas.iter().any(|x| x == a.id);
-            }
+            // Deep-only areas (e.g. SQLite state) never run outside Deep Scan, even when selected.
             if a.deep_only && req.mode != ScanMode::Deep {
                 return false;
+            }
+            if !req.areas.is_empty() {
+                return req.areas.iter().any(|x| x == a.id);
             }
             a.default_enabled || req.include_optional || (req.mode == ScanMode::Deep && a.deep_only)
         })
