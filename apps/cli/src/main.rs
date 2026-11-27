@@ -417,13 +417,24 @@ fn run(cli: &Cli, out: &Out) -> Result<u8> {
                 println!("  Claude Code: {}", claude.display());
                 println!("  Codex:       {}", codex.display());
                 println!();
-                println!("Try it (PowerShell):");
-                println!(
-                    "  $env:CLAUDE_CONFIG_DIR='{}'; $env:CODEX_HOME='{}'; $env:SPD_HOME='{}'",
-                    claude.display(),
-                    codex.display(),
-                    dir.join("spd-data").display()
-                );
+                let spd_data = dir.join("spd-data");
+                if cfg!(windows) {
+                    println!("Try it (PowerShell):");
+                    println!(
+                        "  $env:CLAUDE_CONFIG_DIR='{}'; $env:CODEX_HOME='{}'; $env:SPD_HOME='{}'",
+                        claude.display(),
+                        codex.display(),
+                        spd_data.display()
+                    );
+                } else {
+                    println!("Try it (bash/zsh):");
+                    println!(
+                        "  export CLAUDE_CONFIG_DIR='{}' CODEX_HOME='{}' SPD_HOME='{}'",
+                        claude.display(),
+                        codex.display(),
+                        spd_data.display()
+                    );
+                }
                 println!("  spd scan");
             }
             Ok(exit::OK)

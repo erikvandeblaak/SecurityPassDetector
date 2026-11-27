@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CLI**: `spd demo` prints a bash/zsh `export` line on Linux and macOS (it printed the PowerShell line
+  everywhere); crates inherit `homepage`/`repository` from the workspace (no Cargo warning since 1.100).
 - **Detection**: rule `password-natural-language` ("Password in a sentence") now also finds a password when a
   short phrase stands between the password word and "is": "the password for the test server is ..." /
   "het wachtwoord van de testserver is ...". Allowed: one preposition plus at most four words on one line, no
