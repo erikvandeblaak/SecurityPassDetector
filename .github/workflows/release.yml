@@ -1,7 +1,9 @@
-# Windows release build, code-signed through SignPath (free OSS signing, SignPath Foundation).
+# Release builds: Windows (code-signed through SignPath, free OSS signing, SignPath Foundation) and Linux.
 #
-# Flow: test -> build -> sign binaries (SignPath) -> build installers from the signed binaries
+# Windows flow: test -> build -> sign binaries (SignPath) -> build installers from the signed binaries
 #       -> sign installers (SignPath) -> release files + SHA256SUMS + SBOM as workflow artifact.
+# Linux flow: test -> scripts/package-linux.sh (.deb, AppImage, CLI tar.gz, checksums) as workflow
+#       artifact. The Linux files are not signed and do not go through SignPath.
 #
 # Without SignPath configuration (repository variable SIGNPATH_ORGANIZATION_ID empty) the same
 # workflow produces UNSIGNED release files, so the pipeline can be tested before approval.
@@ -17,7 +19,7 @@
 # No caches on purpose: release builds start from a clean runner (no cache poisoning).
 # Actions are pinned to commit SHAs (tag in the comment).
 
-name: Release (Windows)
+name: Release
 
 on:
   push:
@@ -164,5 +166,58 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: securitypassdetector-${{ env.VERSION }}-windows${{ env.SIGNING == 'true' && '-signed' || '-unsigned' }}
+          path: out/release/
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      - name: Version must match the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          conf="$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
+          cargo_version="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          tag="${TAG#v}"
+          if [ "$conf" != "$tag" ] || [ "$cargo_version" != "$tag" ]; then
+            echo "tag $tag, tauri.conf.json $conf, Cargo.toml $cargo_version" >&2
+            exit 1
+          fi
+          echo "VERSION=$tag" >> "$GITHUB_ENV"
+
+      - name: Version (manual run)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: echo "VERSION=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")" >> "$GITHUB_ENV"
+
+      - name: Linux build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf build-essential curl wget file libssl-dev libxdo-dev
+
+      - name: Tests and self-audit
+        run: |
+          cargo test --workspace --locked --no-fail-fast
+          cargo run --locked --release -q -p spd -- selftest
+
+      - name: Build .deb, AppImage and CLI archive
+        run: bash scripts/package-linux.sh out/release
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: securitypassdetector-${{ env.VERSION }}-linux-unsigned
           path: out/release/
           if-no-files-found: error

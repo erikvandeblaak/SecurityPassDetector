@@ -28,7 +28,7 @@ evidence.
 | Item | State |
 |---|---|
 | MSI | Built, not install-tested (per-machine, needs admin) |
-| Linux Mint packages | `scripts/package-linux.sh` written; not built or tested on Linux |
+| Linux Mint packages | `.deb`, AppImage and CLI `tar.gz` built with `scripts/package-linux.sh` on Ubuntu 24.04 (WSL); install / start / scan / remove tested there and in a clean Ubuntu 24.04 root filesystem; not validated on a Linux Mint desktop |
 | Live monitor end-to-end | UI and backend implemented; automatic rescan after a file change not yet exercised in an automated test |
 | "Open in VS Code" | Command implemented with a fixed executable path; not clicked during QA (it would launch an editor) |
 | Scheduled scans | Not implemented (planned; only while the app runs) |
@@ -45,4 +45,4 @@ evidence.
 1. Code signing: pipeline ready (`.github/workflows/release.yml`, `scripts/release-windows.ps1`, `packaging/signpath/`, CODE_SIGNING_POLICY.md; verified locally unsigned); waiting for SignPath Foundation approval and configuration.
 2. Automated test for the live monitor (write to a temp agent dir, expect a `monitor://scan` event).
 3. Localize risk-factor labels (structured keys instead of English strings).
-4. Linux CI run and a Linux Mint validation.
+4. First run of the `linux` release job on GitHub and a validation on a Linux Mint desktop.

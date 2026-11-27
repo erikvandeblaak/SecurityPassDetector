@@ -14,6 +14,11 @@
   the time it saves (`persistReconciled`); regression tests added, and the drawer test no longer flakes.
 - **Build**: Linux clippy with Rust 1.100 (`needless_bool` in `is_link_like`); `SHA256SUMS.txt` is written with
   LF line endings so `sha256sum -c` works on Linux and macOS.
+- **Linux**: `scripts/package-linux.sh` now writes `SecurityPassDetector_<version>_amd64.deb`,
+  `SecurityPassDetector_<version>_amd64.AppImage` and the CLI as `spd-<version>-linux-x64.tar.gz` (keeps the
+  executable bit), with `SHA256SUMS.txt` and one `.sha256` per file, and works in WSL. The release workflow has a
+  `linux` job (ubuntu-24.04) that uploads these files as a workflow artifact. Tested on Ubuntu 24.04; not yet on a
+  Linux Mint desktop.
 - **Docs**: code signing policy names the SignPath roles as in the terms, states that `uninstall.exe` is not
   signed and that the installer downloads Microsoft's WebView2 bootstrapper when the runtime is missing (also in
   `PRIVACY.md`); README links the "Code signing policy"; build guide describes signed releases.

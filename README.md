@@ -54,6 +54,18 @@ Windows installer, MSI and CLI: **[latest release](https://github.com/erikvandeb
 [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org);
 release 0.1.0 is unsigned. See the [Code signing policy](CODE_SIGNING_POLICY.md).
 
+Linux Mint 22 / Ubuntu 24.04 (x86_64), same release page: `SecurityPassDetector_<version>_amd64.deb` and
+`SecurityPassDetector_<version>_amd64.AppImage` contain the desktop app, `spd-<version>-linux-x64.tar.gz` the
+`spd` CLI (the `.deb` does not install the CLI).
+
+```bash
+sudo apt install ./SecurityPassDetector_0.1.0_amd64.deb     # desktop app; apt fetches WebKitGTK 4.1 and GTK 3
+tar -xzf spd-0.1.0-linux-x64.tar.gz                         # CLI: spd-0.1.0-linux-x64/spd
+```
+
+The Linux files are not signed. They were built and tested on Ubuntu 24.04 (the base of Linux Mint 22) in WSL
+and in a clean Ubuntu 24.04 root filesystem, not yet on a Linux Mint desktop.
+
 ## Quick start
 
 ```powershell

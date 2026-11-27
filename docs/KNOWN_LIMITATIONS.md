@@ -49,8 +49,16 @@ Honest list of what SecurityPassDetector does **not** do (yet).
   layers (OS paging, crash dumps) cannot be guaranteed.
 
 ## Platform and packaging
-- Primary platform Windows 11. Linux builds are prepared but not yet validated on a Linux Mint desktop;
-  macOS is a separate future phase.
+- Primary platform Windows 11. The Linux files (`.deb`, AppImage, CLI) are built on Ubuntu 24.04 and were tested
+  there in WSL and in a clean Ubuntu 24.04 root filesystem (install, start, scan of the demo data, removal).
+  Not yet validated on a Linux Mint desktop: tray icon, notifications, file dialogs and the menu entry were not
+  checked on Cinnamon. macOS is a separate future phase.
+- The Linux `.deb` and AppImage contain the desktop app only; the `spd` CLI is a separate `tar.gz`. The `.deb`
+  has no copyright file, changelog or manual page (`lintian` reports the first two as errors); this does not affect
+  installing or removing it. The AppImage mounts itself through FUSE; where FUSE is not available (WSL,
+  containers) start it with `APPIMAGE_EXTRACT_AND_RUN=1` in the environment.
+- `spd demo` prints the PowerShell form of the environment variables on Linux as well; in a Linux shell use
+  `export CLAUDE_CONFIG_DIR=... CODEX_HOME=... SPD_HOME=...`.
 - Release binaries are **not code-signed** (no certificate available yet); Windows SmartScreen may warn.
 - No PDF engine: the HTML report is print-optimized ("Print → Save as PDF").
 - Scheduled scans run only while the app is running (no background service or autostart by default).

@@ -51,8 +51,19 @@ warn about unsigned files; verify the SHA-256 checksums.
 ## Linux Mint
 
 Install the Tauri prerequisites (`libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
-build-essential curl wget file libssl-dev`), then use `scripts/package-linux.sh`. Linux packaging is prepared
-but not yet validated on a Linux Mint desktop.
+build-essential curl wget file libssl-dev libxdo-dev`), then run `scripts/package-linux.sh [output directory]`
+(default `dist`, which is emptied first). It writes `SecurityPassDetector_<version>_amd64.deb`,
+`SecurityPassDetector_<version>_amd64.AppImage` (desktop app), `spd-<version>-linux-x64.tar.gz` (CLI with the
+executable bit, plus `LICENSE`), `SHA256SUMS.txt` and one `.sha256` file per download. The script also works in
+WSL: it lets linuxdeploy self-extract (no FUSE) and removes the Windows directories from `PATH`. Build inside the
+Linux file system, not under `/mnt/c`.
+
+The `linux` job in `.github/workflows/release.yml` runs the same script on `ubuntu-24.04` and uploads the files as
+a workflow artifact. The Linux files are not signed.
+
+Tested for 0.1.0 on Ubuntu 24.04 (the base of Linux Mint 22): the CLI in WSL, the desktop app started from the
+`.deb` and from the AppImage under WSLg, and `apt-get install ./…deb` / `apt-get remove` in a clean Ubuntu 24.04
+root filesystem. Not yet validated on a Linux Mint desktop.
 
 ## macOS
 
