@@ -1,0 +1,39 @@
+[package]
+name = "securitypassdetector-desktop"
+version = "0.1.0"
+description = "SecurityPassDetector desktop application (Tauri 2)"
+authors = ["Erik van de Blaak"]
+license = "Apache-2.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+# Separate workspace: keeps Tauri / WebView dependencies out of the core workspace builds.
+[workspace]
+
+[lib]
+name = "spd_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+notify = "8"
+spd-core = { path = "../../../crates/spd-core" }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
