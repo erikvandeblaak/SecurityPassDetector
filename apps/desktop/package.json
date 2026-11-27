@@ -21,7 +21,7 @@
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.14.28",
     "@tauri-apps/api": "~2.11.1",
-    "@tauri-apps/plugin-dialog": "^2.4.0",
+    "@tauri-apps/plugin-dialog": "~2.7.0",
     "echarts": "^6.1.0",
     "lucide-react": "^1.79.0",
     "react": "^19.3.1",

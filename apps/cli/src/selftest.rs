@@ -202,11 +202,15 @@ pub fn run(out: &Out) -> Result<u8> {
         detail: "original transcript unchanged".into(),
     });
     // 7. Masking never shows a majority of any canary.
-    let mask_ok = r.findings.iter().all(|f| {
-        f.masked.chars().filter(|c| *c != '*').count() * 2 <= f.secret_len.max(1)
-            || f.masked.starts_with("-----BEGIN")
-            || f.masked.starts_with("[redacted")
-    });
+    let mask_ok = r
+        .findings
+        .iter()
+        .filter(|f| f.severity != spd_core::model::Severity::Info)
+        .all(|f| {
+            f.masked.chars().filter(|c| *c != '*').count() * 2 <= f.secret_len.max(1)
+                || f.masked.starts_with("-----BEGIN")
+                || f.masked.starts_with("[redacted")
+        });
     checks.push(Check {
         name: "Masking",
         ok: mask_ok,

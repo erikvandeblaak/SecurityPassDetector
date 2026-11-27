@@ -32,6 +32,7 @@ description = "Random-looking string without a recognisable format (Deep Scan on
 
 [[rule]]
 id = "private-ipv4"
+token = true
 name = "Private IPv4 address"
 category = "infrastructure"
 severity = "info"
@@ -47,6 +48,7 @@ description = "Internal network address (RFC 1918). Reveals network layout; not 
 
 [[rule]]
 id = "internal-hostname"
+token = true
 name = "Internal hostname"
 category = "infrastructure"
 severity = "info"

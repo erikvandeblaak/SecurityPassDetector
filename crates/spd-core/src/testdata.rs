@@ -235,9 +235,12 @@ pub fn write_claude_home(root: &Path) -> io::Result<()> {
         {"type": "tool_use", "id": "toolu_02", "name": "Bash", "input": {"command": format!("curl -H 'Authorization: token {gh}' https://api.github.com/user")}},
         {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="}}
     ]});
+    // Personal data (public test values: ISO example IBAN, test BSN, reserved example.org domain).
+    let mut l4b = base("user", "u3");
+    l4b["message"] = json!({"role": "user", "content": "Mail de offerte naar jan.jansen@example.org (tel 06-12345678). Factuur op IBAN NL91ABNA0417164300, BSN 111222333 staat in het dossier."});
     let mut l5 = base("summary", "s1");
     l5["summary"] = json!("Configured deployment");
-    let transcript = jsonl(&[l1, l2, l3, l4, l5]);
+    let transcript = jsonl(&[l1, l2, l3, l4, l4b, l5]);
     // Last line is partially written (no newline, truncated JSON), as when Claude Code is still writing.
     let partial = format!(
         "{{\"type\":\"user\",\"message\":{{\"role\":\"user\",\"content\":\"also use {ant} for the"

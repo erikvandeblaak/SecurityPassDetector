@@ -36,7 +36,12 @@ pub struct RawMatch {
 
 pub struct Detector {
     rules: Arc<RuleSet>,
+    /// Rules that are reported.
     enabled: Vec<bool>,
+    /// Rules that are evaluated: every rule except deep-only ones outside Deep Scan. Rules that
+    /// are evaluated but not reported still take part in overlap resolution, so a filtered scan
+    /// (e.g. Privacy Scan) never re-labels a password as an e-mail address.
+    evaluated: Vec<bool>,
 }
 
 /// Ascending or descending digit run such as `0123456789` or `987654` (separators ignored).
@@ -321,7 +326,16 @@ impl Detector {
                 true
             })
             .collect();
-        Detector { rules, enabled }
+        let evaluated = rules
+            .rules()
+            .iter()
+            .map(|r| !r.deep_only || opts.deep)
+            .collect();
+        Detector {
+            rules,
+            enabled,
+            evaluated,
+        }
     }
 
     pub fn rules(&self) -> &RuleSet {
@@ -341,7 +355,7 @@ impl Detector {
         self.rules.candidates(text, &mut cand);
         let mut found: Vec<(u32, RawMatch)> = Vec::new();
         for (i, rule) in self.rules.rules().iter().enumerate() {
-            if !cand[i] || !self.enabled[i] {
+            if !cand[i] || !self.evaluated[i] {
                 continue;
             }
             for caps in rule.re.captures_iter(text) {
@@ -372,7 +386,9 @@ impl Detector {
                 ));
             }
         }
-        resolve_overlaps(found)
+        let mut kept = resolve_overlaps(found);
+        kept.retain(|m| self.enabled[m.rule]);
+        kept
     }
 
     /// Validate a candidate; returns the adjusted confidence or `None` to drop it.
@@ -613,6 +629,16 @@ mod tests {
             ..Default::default()
         });
         assert!(ids(&only_priv, &format!("x {}", canary::github_token())).is_empty());
+        // A database password in a URI is never re-labelled as an e-mail address, even when the
+        // database rule is not reported (Privacy Scan).
+        let pw = canary::password();
+        let uri = format!("postgres://app:{pw}@db.payments.internal:5432/app");
+        assert!(
+            !ids(&only_priv, &uri).contains(&"email-address".to_string()),
+            "{:?}",
+            ids(&only_priv, &uri)
+        );
+        assert!(ids(&only_priv, &uri).contains(&"internal-hostname".to_string()));
     }
 
     #[test]

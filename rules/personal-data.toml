@@ -2,11 +2,12 @@
 
 [[rule]]
 id = "email-address"
+token = true
 name = "E-mail address"
 category = "personal-data"
 severity = "low"
 confidence = 85
-regex = '''\b([A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,190}\.[A-Za-z]{2,24})\b'''
+regex = '''(?:^|[^A-Za-z0-9._%+\-:/])([A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,190}\.[A-Za-z]{2,24})\b'''
 secret_group = 1
 keywords = ["@"]
 privacy = true

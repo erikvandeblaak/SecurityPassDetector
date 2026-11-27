@@ -222,3 +222,8 @@ body {
     color: #000;
   }
 }
+
+/* Programmatic focus targets (headings that receive focus on step change) show no ring. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
